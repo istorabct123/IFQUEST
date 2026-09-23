@@ -1,0 +1,795 @@
+/* =========================================================
+   IFQUEST — sistema de design
+   Paleta oficial do mockup: verde-floresta + verde-vivo + dourado
+   Fontes: Baloo 2 (títulos, números, XP) + Inter (corpo)
+   ========================================================= */
+
+@import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap');
+
+:root {
+  --color-bg: #F4F7F5;
+  --color-surface: #FFFFFF;
+
+  --color-sidebar: #0B3D2E;
+  --color-sidebar-hover: #123F30;
+  --color-sidebar-text: #C9DED4;
+
+  --color-primary: #1B7F4B;
+  --color-primary-light: #2ECC71;
+  --color-primary-dark: #0B3D2E;
+
+  --color-accent: #FFC107;
+  --color-accent-dark: #C98F00;
+
+  --color-error: #E63946;
+  --color-error-bg: #FCE9EA;
+
+  --color-text: #1A2420;
+  --color-text-muted: #6C757D;
+  --color-border: #E2E8E4;
+
+  --font-heading: 'Baloo 2', sans-serif;
+  --font-body: 'Inter', sans-serif;
+
+  --radius: 16px;
+  --radius-sm: 10px;
+  --shadow: 0 4px 14px rgba(11, 61, 46, 0.08);
+
+  --sidebar-width: 232px;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  line-height: 1.5;
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--font-heading);
+  color: var(--color-sidebar);
+  margin: 0 0 0.5em 0;
+}
+
+a { color: var(--color-primary); }
+
+/* ---------- Layout geral: sidebar + conteúdo ---------- */
+.app-shell {
+  display: flex;
+  min-height: 100vh;
+}
+
+.sidebar {
+  width: var(--sidebar-width);
+  flex-shrink: 0;
+  background: var(--color-sidebar);
+  color: var(--color-sidebar-text);
+  padding: 24px 16px;
+  display: flex;
+  flex-direction: column;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+}
+
+.sidebar .logo {
+  font-family: var(--font-heading);
+  font-weight: 800;
+  font-size: 1.25rem;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  margin-bottom: 32px;
+}
+
+.sidenav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sidenav a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 12px;
+  border-radius: var(--radius-sm);
+  color: var(--color-sidebar-text);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.95rem;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+
+.sidenav a .icon {
+  font-size: 1.1rem;
+  width: 20px;
+  text-align: center;
+}
+
+.sidenav a:hover {
+  background: var(--color-sidebar-hover);
+  color: #fff;
+}
+
+.sidenav a.active {
+  background: var(--color-primary-light);
+  color: var(--color-sidebar);
+}
+
+.sidebar-footer {
+  margin-top: auto;
+  padding-top: 16px;
+}
+
+.sidebar-footer a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 12px;
+  color: var(--color-sidebar-text);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.sidebar-footer a:hover { color: #fff; }
+
+.main {
+  flex: 1;
+  min-width: 0;
+}
+
+.page {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 32px 32px 80px 32px;
+}
+
+.page-full {
+  max-width: none;
+  padding: 0;
+}
+
+/* Sem sidebar (login/cadastro) o app-shell some — o wrapper vira full width */
+.app-shell.no-sidebar { display: block; }
+.app-shell.no-sidebar .main { width: 100%; }
+
+/* ---------- Cabeçalho de página (stats no topo do conteúdo) ---------- */
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+}
+
+.stat-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  padding: 8px 16px;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: var(--color-sidebar);
+}
+
+.stat-chip.streak { color: var(--color-accent-dark); }
+.stat-chip.xp { color: var(--color-primary); }
+
+/* ---------- Botões ---------- */
+.btn {
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: 1rem;
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: 12px 28px;
+  cursor: pointer;
+  transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.12s ease;
+}
+
+.btn:active { transform: translateY(2px); }
+
+.btn-primary {
+  background: var(--color-primary);
+  color: #fff;
+  box-shadow: 0 4px 0 var(--color-primary-dark);
+}
+.btn-primary:hover { background: var(--color-primary-light); color: var(--color-sidebar); }
+.btn-primary:active { box-shadow: 0 1px 0 var(--color-primary-dark); }
+
+.btn-block { width: 100%; }
+
+/* ---------- Formulário / Login (sem sidebar) ---------- */
+.auth-wrap {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-sidebar);
+  padding: 24px;
+}
+
+.auth-card {
+  background: var(--color-surface);
+  border-radius: var(--radius);
+  box-shadow: 0 12px 32px rgba(0,0,0,0.25);
+  padding: 40px 36px;
+  width: 100%;
+  max-width: 380px;
+  text-align: center;
+}
+
+.auth-card h1 {
+  font-size: 1.8rem;
+  margin-bottom: 4px;
+  color: var(--color-sidebar);
+}
+
+.auth-card .subtitle {
+  color: var(--color-text-muted);
+  font-size: 0.95rem;
+  margin-bottom: 28px;
+}
+
+.field {
+  text-align: left;
+  margin-bottom: 18px;
+}
+
+.field label {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+  margin-bottom: 6px;
+}
+
+.field input,
+.field select {
+  width: 100%;
+  padding: 12px 14px;
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  background: var(--color-bg);
+}
+
+.field input:focus,
+.field select:focus {
+  outline: none;
+  border-color: var(--color-primary);
+}
+
+.auth-error {
+  background: var(--color-error-bg);
+  color: var(--color-error);
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  font-size: 0.9rem;
+  margin-bottom: 18px;
+}
+
+.auth-switch {
+  margin-top: 20px;
+  font-size: 0.9rem;
+  color: var(--color-text-muted);
+}
+
+/* ---------- Cartão de resumo (início) ---------- */
+.summary-card {
+  background: var(--color-surface);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 28px 32px;
+  margin-bottom: 24px;
+}
+
+.summary-card .pontuacao {
+  font-family: var(--font-heading);
+  font-size: 2rem;
+  color: var(--color-accent-dark);
+  font-weight: 800;
+}
+
+/* ---------- Barra de XP / nível ---------- */
+.xp-card {
+  background: var(--color-surface);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 20px 24px;
+}
+
+.xp-card .xp-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 8px;
+}
+
+.xp-card .nivel {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  color: var(--color-sidebar);
+}
+
+.xp-card .xp-valor {
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+}
+
+.xp-bar {
+  height: 10px;
+  background: var(--color-border);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.xp-bar-fill {
+  height: 100%;
+  background: var(--color-accent);
+  border-radius: 999px;
+}
+
+/* ---------- Vidas / energia ---------- */
+.hearts { display: flex; gap: 6px; font-size: 1.3rem; }
+.hearts .heart-off { opacity: 0.25; }
+
+/* ---------- Sequência de estudos (streak) ---------- */
+.streak-card {
+  background: var(--color-surface);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 24px 28px;
+}
+
+.streak-card .streak-count {
+  font-family: var(--font-heading);
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: var(--color-accent-dark);
+}
+
+.streak-week {
+  display: flex;
+  justify-content: space-between;
+  margin: 18px 0;
+}
+
+.streak-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+}
+
+.streak-day .dot {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--color-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: transparent;
+}
+
+.streak-day.done .dot {
+  background: var(--color-primary-light);
+  color: var(--color-sidebar);
+}
+
+.streak-day.today .dot {
+  border: 2px solid var(--color-accent);
+}
+
+/* ---------- Matérias (tiles) ---------- */
+.subject-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 16px;
+  margin-top: 24px;
+}
+
+.subject-tile {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: 20px 16px;
+  text-align: center;
+  text-decoration: none;
+  color: var(--color-text);
+  transition: border-color 0.15s ease, transform 0.1s ease;
+  display: block;
+}
+
+.subject-tile:hover {
+  border-color: var(--color-primary);
+  transform: translateY(-2px);
+}
+
+.subject-tile .icon {
+  font-size: 2.2rem;
+  display: block;
+  margin-bottom: 8px;
+}
+
+.subject-tile .name {
+  font-family: var(--font-heading);
+  font-weight: 600;
+}
+
+.subject-tile .progress-text {
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+  margin-top: 4px;
+}
+
+.mini-bar {
+  height: 6px;
+  background: var(--color-border);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-top: 8px;
+}
+
+.mini-bar-fill {
+  height: 100%;
+  background: var(--color-primary-light);
+}
+
+/* ---------- Trilha de missões (mapa de aprendizagem) ---------- */
+.path {
+  position: relative;
+  padding: 20px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+}
+
+.path::before {
+  content: '';
+  position: absolute;
+  top: 30px;
+  bottom: 30px;
+  left: 50%;
+  width: 4px;
+  transform: translateX(-50%);
+  background-image: linear-gradient(var(--color-border) 60%, transparent 0%);
+  background-size: 4px 14px;
+  background-repeat: repeat-y;
+  z-index: 0;
+}
+
+.path-node {
+  position: relative;
+  z-index: 1;
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 10px 0;
+  text-decoration: none;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 1.6rem;
+  border: none;
+  box-shadow: 0 4px 0 rgba(0,0,0,0.15);
+}
+
+.path-node.done {
+  background: var(--color-primary-light);
+  color: var(--color-sidebar);
+  box-shadow: 0 4px 0 var(--color-primary);
+}
+
+.path-node.available {
+  background: var(--color-primary);
+  color: #fff;
+  box-shadow: 0 4px 0 var(--color-primary-dark);
+}
+
+.path-node.locked {
+  background: var(--color-border);
+  color: var(--color-text-muted);
+  box-shadow: 0 4px 0 #C8D0CB;
+  cursor: default;
+  pointer-events: none;
+}
+
+.path-node-label {
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+  margin-bottom: 18px;
+}
+
+/* ---------- Questão ---------- */
+.question-card {
+  background: var(--color-surface);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 32px;
+}
+
+.question-progress {
+  height: 8px;
+  background: var(--color-border);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-bottom: 28px;
+}
+
+.question-progress-fill {
+  height: 100%;
+  background: var(--color-primary-light);
+}
+
+.question-text {
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin-bottom: 24px;
+}
+
+.option-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.option-btn {
+  text-align: left;
+  padding: 14px 18px;
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.option-btn:hover { border-color: var(--color-primary-light); }
+
+.option-btn.correct {
+  border-color: var(--color-primary);
+  background: #E7F5EC;
+}
+
+.option-btn.wrong {
+  border-color: var(--color-error);
+  background: var(--color-error-bg);
+}
+
+.feedback-banner {
+  border-radius: var(--radius-sm);
+  padding: 14px 18px;
+  font-family: var(--font-heading);
+  font-weight: 600;
+  margin-bottom: 20px;
+}
+
+.feedback-banner.certo {
+  background: #E7F5EC;
+  color: var(--color-primary);
+}
+
+.feedback-banner.errado {
+  background: var(--color-error-bg);
+  color: var(--color-error);
+}
+
+/* ---------- Resultado ---------- */
+.result-card {
+  background: var(--color-surface);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 48px 32px;
+  text-align: center;
+}
+
+.result-xp {
+  font-family: var(--font-heading);
+  font-size: 3rem;
+  color: var(--color-accent-dark);
+  font-weight: 800;
+}
+
+/* ---------- Conquistas ---------- */
+.badge-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 16px;
+  margin-top: 20px;
+}
+
+.badge-tile {
+  background: var(--color-surface);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 20px 12px;
+  text-align: center;
+}
+
+.badge-tile .badge-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--color-accent);
+  color: var(--color-sidebar);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 10px auto;
+  font-size: 1.4rem;
+}
+
+.badge-tile.locked .badge-icon {
+  background: var(--color-border);
+  color: var(--color-text-muted);
+}
+
+.badge-tile .badge-name {
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: 0.85rem;
+}
+
+/* ---------- Desafio entre alunos ---------- */
+.duel-card {
+  background: var(--color-surface);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 28px;
+}
+
+.duel-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+}
+
+.duel-player {
+  text-align: center;
+}
+
+.duel-player .avatar {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--color-bg);
+  border: 2px solid var(--color-border);
+  margin: 0 auto 8px auto;
+}
+
+.duel-vs {
+  font-family: var(--font-heading);
+  font-weight: 800;
+  color: var(--color-text-muted);
+}
+
+/* ---------- Tabelas (ranking, desempenho) ---------- */
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--color-surface);
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+
+.data-table th {
+  text-align: left;
+  font-family: var(--font-heading);
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+  padding: 14px 18px;
+  border-bottom: 2px solid var(--color-border);
+}
+
+.data-table td {
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.data-table tr:last-child td { border-bottom: none; }
+
+.data-table tr.destaque td {
+  background: #FDF3D9;
+  font-weight: 600;
+}
+
+.posicao {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  color: var(--color-primary);
+}
+
+/* ---------- Badges de status (metas) ---------- */
+.badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.badge.concluida {
+  background: #E7F5EC;
+  color: var(--color-primary);
+}
+
+.badge.pendente {
+  background: #FDF1DC;
+  color: var(--color-accent-dark);
+}
+
+/* ---------- Formulário de meta ---------- */
+.meta-form {
+  background: var(--color-surface);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 24px 28px;
+  margin-bottom: 28px;
+  display: flex;
+  gap: 16px;
+  align-items: end;
+  flex-wrap: wrap;
+}
+
+.meta-form .field { margin-bottom: 0; flex: 1; min-width: 160px; }
+
+/* ---------- Responsivo: sidebar vira barra inferior no mobile ---------- */
+@media (max-width: 768px) {
+  .app-shell { flex-direction: column; }
+
+  .sidebar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    top: auto;
+    height: auto;
+    width: 100%;
+    flex-direction: row;
+    padding: 8px 4px;
+    z-index: 10;
+  }
+
+  .sidebar .logo,
+  .sidebar-footer { display: none; }
+
+  .sidenav {
+    flex-direction: row;
+    justify-content: space-around;
+    width: 100%;
+  }
+
+  .sidenav a {
+    flex-direction: column;
+    gap: 2px;
+    font-size: 0.68rem;
+    padding: 6px 8px;
+  }
+
+  .main { padding-bottom: 72px; }
+
+  .page { padding: 20px 16px 24px 16px; }
+}

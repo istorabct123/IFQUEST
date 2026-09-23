@@ -1,0 +1,45 @@
+{% extends 'jogo/base.html' %}
+
+{% block title %}{{ sessao.disciplina.nome }} — IFQuest{% endblock %}
+
+{% block conteudo %}
+<div class="question-card">
+  <p style="color: var(--color-text-muted); margin-bottom: 8px;">
+    {{ sessao.disciplina.nome }} · Nível: {{ questao.get_nivel_display }}
+  </p>
+
+  {% if feedback %}
+    {% if correta %}
+      <div class="feedback-banner certo">Resposta certa!</div>
+    {% else %}
+      <div class="feedback-banner errado">
+        Resposta errada. A alternativa certa era "{{ resposta_correta|upper }}".
+      </div>
+    {% endif %}
+
+    <div class="question-text">{{ questao.enunciado }}</div>
+
+    <div class="option-list">
+      <div class="option-btn {% if resposta_correta == 'a' %}correct{% endif %}">{{ questao.alternativa_a }}</div>
+      <div class="option-btn {% if resposta_correta == 'b' %}correct{% endif %}">{{ questao.alternativa_b }}</div>
+      <div class="option-btn {% if resposta_correta == 'c' %}correct{% endif %}">{{ questao.alternativa_c }}</div>
+      <div class="option-btn {% if resposta_correta == 'd' %}correct{% endif %}">{{ questao.alternativa_d }}</div>
+    </div>
+
+    <p style="margin-top: 24px;">
+      <a class="btn btn-primary" href="{% url 'jogo:quiz' sessao.disciplina.id %}">Próxima questão</a>
+    </p>
+
+  {% else %}
+    <div class="question-text">{{ questao.enunciado }}</div>
+
+    <form method="post" action="{% url 'jogo:responder' questao.id %}" class="option-list">
+      {% csrf_token %}
+      <button type="submit" name="resposta" value="a" class="option-btn">{{ questao.alternativa_a }}</button>
+      <button type="submit" name="resposta" value="b" class="option-btn">{{ questao.alternativa_b }}</button>
+      <button type="submit" name="resposta" value="c" class="option-btn">{{ questao.alternativa_c }}</button>
+      <button type="submit" name="resposta" value="d" class="option-btn">{{ questao.alternativa_d }}</button>
+    </form>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,46 @@
+{% extends 'jogo/base.html' %}
+
+{% block title %}Criar conta — IFQuest{% endblock %}
+{% block page_class %} page-full{% endblock %}
+
+{% block conteudo %}
+<div class="auth-wrap">
+  <div class="auth-card">
+    <h1>Criar conta</h1>
+    <p class="subtitle">Cadastre-se para começar a jogar.</p>
+
+    {% if messages %}
+      {% for message in messages %}
+        <div class="auth-error">{{ message }}</div>
+      {% endfor %}
+    {% endif %}
+
+    <form method="post">
+      {% csrf_token %}
+      <div class="field">
+        <label for="id_usuario">Usuário</label>
+        <input type="text" name="usuario" id="id_usuario" autofocus required>
+      </div>
+      <div class="field">
+        <label for="id_matricula">Matrícula</label>
+        <input type="text" name="matricula" id="id_matricula" required>
+      </div>
+      <div class="field">
+        <label for="id_curso">Curso</label>
+        <input type="text" name="curso" id="id_curso">
+      </div>
+      <div class="field">
+        <label for="id_senha">Senha</label>
+        <input type="password" name="senha" id="id_senha" required>
+      </div>
+      <div class="field">
+        <label for="id_confirmar_senha">Confirmar senha</label>
+        <input type="password" name="confirmar_senha" id="id_confirmar_senha" required>
+      </div>
+      <button type="submit" class="btn btn-primary btn-block">Criar conta</button>
+    </form>
+
+    <p class="auth-switch">Já tem conta? <a href="{% url 'jogo:login' %}">Entrar</a></p>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends 'jogo/base.html' %}
+
+{% block title %}Ranking — IFQuest{% endblock %}
+
+{% block conteudo %}
+<h2>Ranking geral</h2>
+
+<table class="data-table">
+  <thead>
+    <tr>
+      <th>#</th>
+      <th>Aluno</th>
+      <th>Pontuação</th>
+      <th>Tempo médio</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for item in rankings %}
+      <tr {% if item.aluno.usuario == request.user %}class="destaque"{% endif %}>
+        <td class="posicao">{{ forloop.counter }}</td>
+        <td>{{ item.aluno }}</td>
+        <td>{{ item.pontuacao_acumulada }}</td>
+        <td>{{ item.tempo_medio_geral }}s</td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="4">Ninguém jogou ainda. Seja o primeiro!</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}
