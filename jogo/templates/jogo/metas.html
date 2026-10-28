@@ -1,0 +1,59 @@
+{% extends 'jogo/base.html' %}
+
+{% block title %}Metas — IFQuest{% endblock %}
+
+{% block conteudo %}
+<h2>Suas metas</h2>
+
+{% if messages %}
+  {% for message in messages %}
+    <div class="auth-error" style="background: #E7F2EF; color: var(--color-primary);">{{ message }}</div>
+  {% endfor %}
+{% endif %}
+
+<form method="post" class="meta-form">
+  {% csrf_token %}
+  <div class="field">
+    <label for="id_disciplina">Matéria</label>
+    <select name="disciplina" id="id_disciplina" required>
+      {% for disciplina in disciplinas %}
+        <option value="{{ disciplina.id }}">{{ disciplina.nome }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="field">
+    <label for="id_nota_alvo">Nota alvo</label>
+    <input type="number" name="nota_alvo" id="id_nota_alvo" min="0" max="10" step="0.1" required>
+  </div>
+  <button type="submit" class="btn btn-primary">Criar meta</button>
+</form>
+
+<table class="data-table">
+  <thead>
+    <tr>
+      <th>Matéria</th>
+      <th>Nota alvo</th>
+      <th>Status</th>
+      <th>Criada em</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for meta in metas %}
+      <tr>
+        <td>{{ meta.disciplina.nome }}</td>
+        <td>{{ meta.nota_alvo }}</td>
+        <td>
+          {% if meta.concluida %}
+            <span class="badge concluida">Concluída</span>
+          {% else %}
+            <span class="badge pendente">Pendente</span>
+          {% endif %}
+        </td>
+        <td>{{ meta.data_criacao|date:"d/m/Y" }}</td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="4">Você ainda não criou nenhuma meta.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

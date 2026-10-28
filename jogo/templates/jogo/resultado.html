@@ -1,0 +1,24 @@
+{% extends 'jogo/base.html' %}
+
+{% block title %}Resultado — IFQuest{% endblock %}
+
+{% block conteudo %}
+<div class="result-card">
+  <h2>Missão concluída!</h2>
+  <p>{{ sessao.disciplina.nome }}</p>
+
+  <div class="result-xp">+{{ sessao.pontuacao }} pts</div>
+
+  {% if sessao.nota is not None %}
+    <p style="margin-top: 12px;">Nota: {{ sessao.nota }} / 10</p>
+  {% endif %}
+  {% if sessao.tempo_medio_resposta %}
+    <p>Tempo médio por questão: {{ sessao.tempo_medio_resposta }}s</p>
+  {% endif %}
+
+  <p style="margin-top: 32px; display: flex; gap: 12px; justify-content: center;">
+    <a class="btn btn-primary" href="{% url 'jogo:tabuleiro' %}">Voltar ao tabuleiro</a>
+    <a class="btn btn-primary" href="{% url 'jogo:ranking' %}">Ver ranking</a>
+  </p>
+</div>
+{% endblock %}

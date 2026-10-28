@@ -1,0 +1,63 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}IFQuest{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'jogo/css/style.css' %}">
+</head>
+<body>
+
+<div class="app-shell{% if not user.is_authenticated %} no-sidebar{% endif %}">
+
+  {% if user.is_authenticated %}
+  <aside class="sidebar">
+    <div class="logo">🎯 IFQuest</div>
+
+    <nav class="sidenav">
+      <a href="{% url 'jogo:inicio' %}" class="{% if request.resolver_match.url_name == 'inicio' %}active{% endif %}">
+        <span class="icon">🏠</span> Início
+      </a>
+      <a href="{% url 'jogo:tabuleiro' %}" class="{% if request.resolver_match.url_name == 'tabuleiro' or request.resolver_match.url_name == 'quiz' %}active{% endif %}">
+        <span class="icon">📚</span> Matérias
+      </a>
+      <a href="#" class="{% if request.resolver_match.url_name == 'mapa' %}active{% endif %}">
+        <span class="icon">🗺️</span> Mapa de estudos
+      </a>
+      <a href="{% url 'jogo:ranking' %}" class="{% if request.resolver_match.url_name == 'ranking' %}active{% endif %}">
+        <span class="icon">🏆</span> Ranking
+      </a>
+      <a href="#" class="{% if request.resolver_match.url_name == 'conquistas' %}active{% endif %}">
+        <span class="icon">🎖️</span> Conquistas
+      </a>
+      <a href="{% url 'jogo:desempenho' %}" class="{% if request.resolver_match.url_name == 'desempenho' %}active{% endif %}">
+        <span class="icon">📊</span> Desempenho
+      </a>
+      <a href="{% url 'jogo:metas' %}" class="{% if request.resolver_match.url_name == 'metas' %}active{% endif %}">
+        <span class="icon">🎯</span> Metas
+      </a>
+      <a href="#" class="{% if request.resolver_match.url_name == 'perfil' %}active{% endif %}">
+        <span class="icon">👤</span> Perfil
+      </a>
+      <a href="#" class="{% if request.resolver_match.url_name == 'configuracoes' %}active{% endif %}">
+        <span class="icon">⚙️</span> Configurações
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <a href="{% url 'jogo:logout' %}"><span class="icon">🚪</span> Sair</a>
+    </div>
+  </aside>
+  {% endif %}
+
+  <div class="main">
+    <div class="page{% block page_class %}{% endblock %}">
+      {% block conteudo %}{% endblock %}
+    </div>
+  </div>
+
+</div>
+
+</body>
+</html>
