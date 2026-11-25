@@ -1,0 +1,37 @@
+{% extends 'jogo/base.html' %}
+
+{% block title %}Desempenho — IFQuest{% endblock %}
+
+{% block conteudo %}
+<h2>Seu desempenho</h2>
+
+<div class="summary-card">
+  <p>Pontuação total</p>
+  <div class="pontuacao">{{ aluno.pontuacao_total }}</div>
+</div>
+
+<table class="data-table">
+  <thead>
+    <tr>
+      <th>Matéria</th>
+      <th>Data</th>
+      <th>Pontuação</th>
+      <th>Nota</th>
+      <th>Tempo médio</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for sessao in sessoes %}
+      <tr>
+        <td>{{ sessao.disciplina.nome }}</td>
+        <td>{{ sessao.data_inicio|date:"d/m/Y H:i" }}</td>
+        <td>{{ sessao.pontuacao }}</td>
+        <td>{% if sessao.nota is not None %}{{ sessao.nota }}{% else %}—{% endif %}</td>
+        <td>{% if sessao.tempo_medio_resposta %}{{ sessao.tempo_medio_resposta }}s{% else %}—{% endif %}</td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="5">Você ainda não jogou nenhuma missão.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

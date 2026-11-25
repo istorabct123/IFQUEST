@@ -1,0 +1,23 @@
+{% extends "jogo/base.html" %}
+{% block title %}Matérias — IFQuest{% endblock %}
+
+{% block conteudo %}
+<div class="page-header">
+  <h2 style="margin:0;">Escolha uma matéria</h2>
+  {% if aluno %}
+    <span class="stat-chip xp">⭐ {{ aluno.pontuacao_total }} XP</span>
+  {% endif %}
+</div>
+
+<div class="subject-grid">
+  {% for item in lista_com_progresso %}
+    <a class="subject-tile" href="{% url 'jogo:missoes' item.materia.id %}">
+      <span class="icon">{{ item.materia.icone }}</span>
+      <span class="name">{{ item.materia.nome }}</span>
+      <span class="progress-text">{{ item.concluidas }} de {{ item.total }} missões</span>
+    </a>
+  {% empty %}
+    <p>Nenhuma matéria cadastrada ainda. Adicione matérias pelo admin do Django.</p>
+  {% endfor %}
+</div>
+{% endblock %}

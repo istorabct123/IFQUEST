@@ -1,0 +1,20 @@
+{% extends 'jogo/base.html' %}
+
+{% block title %}Matérias — IFQuest{% endblock %}
+
+{% block conteudo %}
+<div class="page-header">
+  <h2 style="margin:0;">Escolha uma matéria</h2>
+</div>
+
+<div class="subject-grid">
+  {% for disciplina in disciplinas %}
+    <a class="subject-tile" href="{% url 'jogo:quiz' disciplina.id %}">
+      <span class="icon">{{ disciplina.icone|default:"📘" }}</span>
+      <span class="name">{{ disciplina.nome }}</span>
+    </a>
+  {% empty %}
+    <p>Nenhuma matéria cadastrada ainda. Adicione matérias pelo admin do Django.</p>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends "jogo/base.html" %}
+{% block title %}{{ materia.nome }} — IFQuest{% endblock %}
+
+{% block conteudo %}
+<h2>{{ materia.icone }} {{ materia.nome }}</h2>
+
+<div class="path">
+  {% for item in missoes_com_status %}
+    {% if item.status == "locked" %}
+      <div class="path-node locked" title="Complete a missão anterior primeiro">🔒</div>
+    {% else %}
+      <a class="path-node {{ item.status }}" href="{% url 'jogo:jogar' item.missao.id %}">
+        {% if item.status == "done" %}✓{% else %}▶{% endif %}
+      </a>
+    {% endif %}
+    <div class="path-node-label">{{ item.missao.titulo }}</div>
+  {% empty %}
+    <p>Nenhuma missão cadastrada nesta matéria ainda.</p>
+  {% endfor %}
+</div>
+{% endblock %}
