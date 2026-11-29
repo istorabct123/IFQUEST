@@ -4,17 +4,29 @@
 
 {% block conteudo %}
 <div class="page-header">
-  <h2 style="margin:0;">Escolha uma matéria</h2>
+  <div>
+    <p class="eyebrow">MAPA DE APRENDIZAGEM</p>
+    <h2 style="margin:0;">Escolha sua próxima matéria</h2>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <span class="stat-chip">🔥 {{ aluno.streak_atual }} dias</span>
+    <span class="stat-chip">❤️ {{ aluno.vidas }}/5 vidas</span>
+  </div>
 </div>
 
 <div class="subject-grid">
   {% for disciplina in disciplinas %}
     <a class="subject-tile" href="{% url 'jogo:quiz' disciplina.id %}">
-      <span class="icon">{{ disciplina.icone|default:"📘" }}</span>
+      <span class="subject-tile-top">
+        <span class="icon">{{ disciplina.icone|default:"📘" }}</span>
+        <span class="subject-progress-pill">{{ disciplina.progresso_percentual }}%</span>
+      </span>
       <span class="name">{{ disciplina.nome }}</span>
+      <span class="progress-track"><span style="width: {{ disciplina.progresso_percentual }}%;"></span></span>
+      <span class="progress-text">{{ disciplina.questoes_respondidas }} de {{ disciplina.total_questoes }} questões</span>
     </a>
   {% empty %}
-    <p>Nenhuma matéria cadastrada ainda. Adicione matérias pelo admin do Django.</p>
+    <div class="empty-state">Nenhuma matéria cadastrada ainda. Volte em breve para começar sua jornada.</div>
   {% endfor %}
 </div>
 {% endblock %}

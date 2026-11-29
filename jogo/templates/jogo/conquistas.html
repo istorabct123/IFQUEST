@@ -1,0 +1,80 @@
+{% extends 'jogo/base.html' %}
+
+{% block title %}Conquistas — IFQuest{% endblock %}
+
+{% block conteudo %}
+<header class="achievements-header">
+  <div>
+    <p class="eyebrow">SEU PROGRESSO</p>
+    <h1>Conquistas</h1>
+    <p>Estude com regularidade, supere desafios e acompanhe cada marco da sua jornada.</p>
+  </div>
+  <span class="achievements-header-icon" aria-hidden="true">🎖️</span>
+</header>
+
+<section class="achievements-overview" aria-label="Resumo das conquistas">
+  <div class="achievement-overview-stat">
+    <span class="achievement-overview-icon" aria-hidden="true">🏅</span>
+    <div><strong>{{ total_desbloqueadas }} / {{ total_conquistas }}</strong><span>desbloqueadas</span></div>
+  </div>
+  <div class="achievement-overview-progress">
+    <div class="achievement-overview-label">
+      <span>Progresso geral</span><strong>{{ percentual_geral }}%</strong>
+    </div>
+    <div class="achievement-progress-track" role="progressbar" aria-label="Progresso geral das conquistas" aria-valuenow="{{ percentual_geral }}" aria-valuemin="0" aria-valuemax="100">
+      <span style="width: {{ percentual_geral }}%;"></span>
+    </div>
+  </div>
+</section>
+
+<form class="achievement-filters" method="get">
+  <label for="achievement-category">Categoria</label>
+  <select id="achievement-category" name="categoria">
+    <option value="">Todas as categorias</option>
+    {% for valor, rotulo in categorias %}
+      <option value="{{ valor }}" {% if categoria_filtro == valor %}selected{% endif %}>{{ rotulo }}</option>
+    {% endfor %}
+  </select>
+  <button class="btn btn-primary" type="submit">Filtrar</button>
+  {% if categoria_filtro %}<a class="achievement-clear-filter" href="{% url 'jogo:conquistas' %}">Limpar filtro</a>{% endif %}
+</form>
+
+{% if conquistas %}
+  <section class="achievement-grid" aria-label="Lista de conquistas">
+    {% for conquista in conquistas %}
+      <article class="achievement-card{% if conquista.desbloqueada %} is-unlocked{% elif conquista.progresso_atual %} is-progress{% else %} is-locked{% endif %}">
+        <div class="achievement-card-top">
+          <span class="achievement-card-icon" aria-hidden="true">{{ conquista.icone }}</span>
+          <span class="achievement-state">
+            {% if conquista.desbloqueada %}Desbloqueada{% elif conquista.progresso_atual %}Em andamento{% else %}Bloqueada{% endif %}
+          </span>
+        </div>
+        <p class="achievement-category">{{ conquista.get_categoria_display }}</p>
+        <h2>{{ conquista.nome }}</h2>
+        <p class="achievement-description">{{ conquista.descricao }}</p>
+        <div class="achievement-requirement">
+          <span>Progresso</span>
+          <strong>{{ conquista.progresso_atual }} / {{ conquista.quantidade_necessaria }}</strong>
+        </div>
+        <div class="achievement-progress-track" role="progressbar" aria-label="Progresso de {{ conquista.nome }}" aria-valuenow="{{ conquista.percentual_progresso }}" aria-valuemin="0" aria-valuemax="100">
+          <span style="width: {{ conquista.percentual_progresso }}%;"></span>
+        </div>
+        <div class="achievement-card-footer">
+          {% if conquista.desbloqueada and conquista.progresso_do_aluno.0.data_desbloqueio %}
+            <span>Conquistada em {{ conquista.progresso_do_aluno.0.data_desbloqueio|date:"d/m/Y" }}</span>
+          {% else %}
+            <span>Recompensa</span>
+          {% endif %}
+          <strong>⭐ {{ conquista.pontos_recompensa }} XP</strong>
+        </div>
+      </article>
+    {% endfor %}
+  </section>
+{% else %}
+  <div class="achievement-empty">
+    <span aria-hidden="true">🔎</span>
+    <h2>Nenhuma conquista nesta categoria</h2>
+    <p>Escolha outra categoria para ver os desafios disponíveis.</p>
+  </div>
+{% endif %}
+{% endblock %}

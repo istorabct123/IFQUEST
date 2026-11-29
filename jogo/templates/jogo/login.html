@@ -12,7 +12,7 @@
 
     {% if messages %}
       {% for message in messages %}
-        <div class="auth-error">{{ message }}</div>
+        <div class="{% if message.tags == 'success' %}auth-success{% else %}auth-error{% endif %}">{{ message }}</div>
       {% endfor %}
     {% endif %}
 

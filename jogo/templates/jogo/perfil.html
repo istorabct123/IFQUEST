@@ -1,0 +1,70 @@
+{% extends 'jogo/base.html' %}
+
+{% block title %}Perfil — IFQuest{% endblock %}
+
+{% block conteudo %}
+<div class="page-header">
+  <div>
+    <p class="eyebrow">SEU ESPAÇO IFQUEST</p>
+    <h2 style="margin:0;">Meu perfil</h2>
+    <p class="text-muted mb-0">{{ aluno.usuario.get_full_name|default:aluno.usuario.username }}</p>
+  </div>
+  <span class="stat-chip xp">⭐ {{ aluno.pontuacao_total }} XP</span>
+</div>
+
+<section class="summary-card">
+  <h3>Seu progresso</h3>
+  <div class="row g-3 mt-1">
+    <div class="col-6 col-lg-3">
+      <div class="profile-stat">
+        <span class="profile-stat-icon">🔥</span>
+        <strong>{{ aluno.streak_atual }}</strong>
+        <span>dias de sequência</span>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="profile-stat">
+        <span class="profile-stat-icon">❤️</span>
+        <strong>{{ aluno.vidas }}/5</strong>
+        <span>vidas disponíveis</span>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="profile-stat">
+        <span class="profile-stat-icon">🎯</span>
+        <strong>{{ missoes_concluidas }}</strong>
+        <span>missões concluídas</span>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="profile-stat">
+        <span class="profile-stat-icon">✅</span>
+        <strong>{{ aproveitamento }}%</strong>
+        <span>de acertos</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="summary-card">
+  <h3>Atividade</h3>
+  <div class="profile-progress">
+    <span>Questões respondidas</span>
+    <strong>{{ total_respostas }}</strong>
+  </div>
+  <div class="profile-progress">
+    <span>Respostas corretas</span>
+    <strong>{{ total_acertos }}</strong>
+  </div>
+  <div class="profile-progress">
+    <span>Maior sequência</span>
+    <strong>{{ aluno.maior_streak }} dias</strong>
+  </div>
+  {% if aluno.curso %}
+    <div class="profile-progress">
+      <span>Curso</span>
+      <strong>{{ aluno.curso }}</strong>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

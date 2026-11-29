@@ -4,6 +4,8 @@ Plataforma web de estudos gamificada, desenvolvida em Django. O aluno escolhe um
 
 Este guia leva do zero (computador sem nada instalado) até o sistema rodando no navegador. Os comandos são para Windows (PowerShell); no final há as diferenças para Linux e macOS.
 
+Para entender a arquitetura e o papel de cada arquivo, pasta, model, view e template, consulte o [Guia do projeto](./GUIA_DO_PROJETO.md).
+
 ## Sumário
 
 1. Requisitos
@@ -143,7 +145,7 @@ python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-Se o arquivo `requirements.txt` não existir ou estiver vazio, instale o Django diretamente:
+Se o arquivo `requirements.txt` não estiver disponível, instale o Django diretamente:
 
 ```powershell
 pip install django
@@ -191,6 +193,9 @@ Páginas principais:
 | `/cadastro/` | Criar conta de aluno |
 | `/inicio/` | Tela inicial |
 | `/tabuleiro/` | Escolha da matéria |
+| `/mapa-de-estudos/` | Trilhas e progresso por disciplina |
+| `/conteudo/<id>/` | Material, prática e avaliação de um conteúdo |
+| `/conquistas/` | Medalhas, desafios e progresso das conquistas |
 | `/ranking/` | Ranking geral |
 | `/desempenho/` | Histórico de sessões |
 | `/metas/` | Metas por disciplina |
@@ -204,14 +209,51 @@ O sistema começa sem nenhuma matéria ou questão. O conteúdo é cadastrado pe
 1. Acesse http://127.0.0.1:8000/admin/ e entre com o superusuário criado no passo 6.
 2. Em **Disciplinas**, clique em Adicionar e crie ao menos uma (exemplo: Matemática). As questões da disciplina podem ser cadastradas na mesma tela.
 3. Em **Questões** (ou dentro da disciplina), preencha enunciado, as quatro alternativas, a resposta correta (`a`, `b`, `c` ou `d`), o nível, o ano e a edição da prova.
-4. Em **Conquistas**, cadastre as conquistas abaixo. O campo **código** precisa ser exatamente igual ao da tabela, porque o sistema usa esse código para conceder a conquista.
+4. A migration cria oito conquistas iniciais automaticamente. Em **Conquistas**, um administrador pode alterar a descrição, o critério, a quantidade necessária, a recompensa em XP e o estado ativo. A relação de cada aluno com cada conquista é criada quando houver progresso e não permite desbloqueio duplicado.
 
-| Código | Nome | Descrição |
-|---|---|---|
-| `primeira_missao` | Primeiros passos | Complete sua primeira missão |
-| `dez_missoes` | Persistente | Complete 10 missões |
-| `sequencia_7_dias` | Uma semana de foco | Jogue 7 dias seguidos |
-| `quinhentos_pontos` | Meio milhar | Alcance 500 pontos |
+### Trilha de Conhecimento
+
+As migrations da trilha são aditivas: elas criam as tabelas de conteúdo e progresso e acrescentam a relação opcional entre questão e conteúdo, sem apagar disciplinas, questões ou sessões já existentes. Depois de atualizar o projeto, aplique as migrations:
+
+```powershell
+python manage.py migrate
+```
+
+O mapa usa o conteúdo curricular cadastrado no admin; nenhum assunto didático fictício é criado automaticamente. Para preparar as trilhas:
+
+1. Em **Conteúdos**, crie cada etapa informando disciplina, título, ordem, material teórico e, se necessário, exemplos práticos.
+2. Para liberar etapas em sequência, selecione um **pré-requisito** da mesma disciplina, com ordem anterior. Etapas sem pré-requisito ficam disponíveis.
+3. Em **Questões**, associe cada questão à disciplina e ao **conteúdo** correspondente. Essas questões serão usadas na prática e na avaliação da etapa.
+4. Acesse `/mapa-de-estudos/` com uma conta de aluno. O progresso é individual; praticar mostra correção sem contar tentativa, enquanto enviar a avaliação registra o resultado. O conteúdo é concluído a partir de 80% e a primeira conclusão concede XP pelas respostas corretas.
+
+### Conquistas
+
+As conquistas consideram respostas do quiz e das atividades da trilha. A conclusão de uma sessão verifica quizzes sem erros; avaliações verificam conteúdos concluídos e aproveitamento por disciplina. Os eventos atualizam apenas os critérios relacionados, e recompensas são somadas à pontuação e ao ranking existentes.
+
+| Conquista inicial | Como testar |
+|---|---|
+| Primeiro passo | Responda a uma questão do quiz ou da trilha. |
+| Em chamas | Registre atividade em três dias consecutivos. |
+| Estudioso | Conclua dez conteúdos com pelo menos 80%. |
+| Mente brilhante | Acerte vinte questões. |
+| Especialista | Alcance o aproveitamento configurado em uma disciplina. |
+| Polivalente | Responda questões em cinco disciplinas diferentes. |
+| Perfeccionista | Termine uma sessão de quiz sem erros. |
+| Incansável | Responda a cem questões. |
+
+Para validar a página, progresso individual, critérios e recompensas:
+
+```powershell
+python manage.py test jogo.tests.AchievementTests
+```
+
+O cadastro de respostas individuais antigas da trilha não existia antes desta migration; por isso, os contadores adicionados começam em zero para registros existentes e passam a contar as respostas enviadas após a atualização.
+
+Para validar as regras da trilha:
+
+```powershell
+python manage.py test jogo.tests.KnowledgeTrailTests
+```
 
 5. Crie a conta de aluno pelo formulário `/cadastro/`, e não pelo admin ou pelo shell. O formulário cria o usuário e o registro de aluno juntos. Uma conta sem registro de aluno gera erro 404 ao acessar o início ou o quiz.
 
@@ -222,16 +264,16 @@ O superusuário do admin é uma conta de administração. Para jogar, use uma co
 ```
 IFQUEST/
   manage.py            Comandos do Django
-  requirements.txt     Dependências Python
+  requirements.txt    Dependências Python
+  GUIA_DO_PROJETO.md   Guia da estrutura e do código
   db.sqlite3           Banco de dados local (gerado pelo migrate)
   setup/               Configurações do projeto (settings.py, urls.py)
   cadastro/            App de cadastro de alunos
     templates/cadastro/
   jogo/                App principal: login, quiz, ranking, perfil
-    models.py          Aluno, Disciplina, Questao, SessaoJogo, Meta, Ranking, Conquista
+    models.py          Aluno, Disciplina, Conteudo, ProgressoConteudo, Conquista, Questao, SessaoJogo, Meta, Ranking
     views.py           Lógica das telas
-    conquistas.py      Regras de desbloqueio de conquistas
-    context_processors.py
+    achievement_service.py Regras de progresso, desbloqueio e recompensa de conquistas
     templates/jogo/    Páginas HTML
     static/jogo/       CSS e JavaScript
 ```
@@ -239,8 +281,8 @@ IFQUEST/
 Configurações que o projeto espera encontrar em `setup/settings.py`:
 
 - `'cadastro'` e `'jogo'` em `INSTALLED_APPS`
-- `'jogo.context_processors.aluno_atual'` na lista `context_processors` dentro de `TEMPLATES`
 - em `setup/urls.py`: `path('', include('jogo.urls'))` e `path('cadastro/', include('cadastro.urls'))`
+- templates dentro dos apps carregados por `APP_DIRS = True`
 
 ## 10. Problemas comuns
 
@@ -286,6 +328,22 @@ python manage.py runserver
 
 No macOS, o Python e o Git podem ser instalados pelo Homebrew (`brew install python git`).
 
-## Observações para publicação
+## Publicação no Render
 
-O SQLite é adequado para desenvolvimento e demonstração, mas cada computador tem o seu próprio arquivo de banco. Para que vários alunos compartilhem o mesmo progresso, o projeto precisa ser hospedado em um servidor, e é recomendável migrar para PostgreSQL. Antes de publicar, defina `DEBUG = False`, configure `ALLOWED_HOSTS` e mova `SECRET_KEY` e a senha do banco para variáveis de ambiente.
+O projeto usa `setup.wsgi:application` como ponto de entrada WSGI. No serviço Web do Render, configure:
+
+**Build Command**
+
+```sh
+pip install -r requirements.txt && python manage.py collectstatic --noinput
+```
+
+**Start Command**
+
+```sh
+gunicorn setup.wsgi:application
+```
+
+Cadastre no Render as variáveis `SECRET_KEY` (gerada pelo Render ou um valor aleatório forte), `DEBUG=False`, `ALLOWED_HOSTS` (o domínio `.onrender.com` e domínios próprios, separados por vírgula) e `CSRF_TRUSTED_ORIGINS` (origens HTTPS completas, separadas por vírgula). Para enviar e-mails, configure também `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `EMAIL_USE_TLS` e `DEFAULT_FROM_EMAIL` com os dados do provedor SMTP; os valores do `.env.example` são apenas exemplos. O arquivo `.env.example` documenta os nomes e o formato para desenvolvimento local. Não execute migrations automaticamente no build ou na inicialização.
+
+O desenvolvimento continua usando SQLite; em produção, configure `DATABASE_URL` com PostgreSQL. O disco local do Render não é armazenamento persistente garantido. O procedimento de backup, exportação, importação, validação e rollback está em [MIGRACAO_POSTGRES.md](./MIGRACAO_POSTGRES.md). Nenhuma transferência ou migration no banco original é feita automaticamente.

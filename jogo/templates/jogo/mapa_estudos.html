@@ -1,0 +1,132 @@
+{% extends 'jogo/base.html' %}
+
+{% block title %}Mapa de Estudos — IFQuest{% endblock %}
+
+{% block conteudo %}
+<header class="page-header trail-page-header">
+  <div>
+    <p class="eyebrow">SUA JORNADA DE APRENDIZAGEM</p>
+    <h1>Mapa de Estudos</h1>
+    <p class="text-muted mb-0">Avance etapa por etapa e acompanhe o que você já domina.</p>
+  </div>
+</header>
+
+{% if messages %}
+  <div class="trail-messages" aria-live="polite">
+    {% for message in messages %}
+      <div class="trail-message {{ message.tags }}">{{ message }}</div>
+    {% endfor %}
+  </div>
+{% endif %}
+
+<section class="trail-overview">
+  <div class="trail-overview-copy">
+    <span class="trail-overview-icon" aria-hidden="true">🧭</span>
+    <div>
+      <p class="eyebrow">PROGRESSO GERAL</p>
+      <h2>{{ total_concluidos }} de {{ total_conteudos }} conteúdos concluídos</h2>
+    </div>
+  </div>
+  <div class="trail-overview-progress">
+    <div class="trail-progress-track">
+      <span style="width: {{ percentual_geral }}%;"></span>
+    </div>
+    <strong>{{ percentual_geral }}%</strong>
+  </div>
+</section>
+
+<form class="trail-filters" method="get">
+  <label>
+    <span>Disciplina</span>
+    <select name="disciplina">
+      <option value="">Todas as disciplinas</option>
+      {% for disciplina in disciplinas %}
+        <option value="{{ disciplina.pk }}" {% if disciplina.selecionada %}selected{% endif %}>{{ disciplina.nome }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>
+    <span>Situação</span>
+    <select name="situacao">
+      <option value="">Todas as situações</option>
+      {% for valor, rotulo in situacoes %}
+        <option value="{{ valor }}" {% if situacao_filtro == valor %}selected{% endif %}>{{ rotulo }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <button class="btn btn-primary" type="submit">Filtrar trilha</button>
+  {% if disciplina_filtro or situacao_filtro %}
+    <a class="trail-clear-filter" href="{% url 'jogo:mapa_estudos' %}">Limpar filtros</a>
+  {% endif %}
+</form>
+
+<div class="learning-trails">
+  {% for trilha in trilhas %}
+    <section class="learning-trail">
+      <header class="learning-trail-header">
+        <div class="learning-trail-title">
+          <span class="trail-discipline-icon" aria-hidden="true">📘</span>
+          <div>
+            <p class="eyebrow">TRILHA DE APRENDIZAGEM</p>
+            <h2>{{ trilha.disciplina.nome }}</h2>
+          </div>
+        </div>
+        <div class="discipline-progress">
+          <div class="trail-progress-track">
+            <span style="width: {{ trilha.percentual }}%;"></span>
+          </div>
+          <strong>{{ trilha.percentual }}%</strong>
+          <span>{{ trilha.concluidos }}/{{ trilha.total }}</span>
+        </div>
+      </header>
+
+      {% if trilha.total == 0 %}
+        <p class="trail-empty">Esta disciplina ainda não possui conteúdos cadastrados.</p>
+      {% elif trilha.itens %}
+        <div class="trail-content-list">
+          {% for item in trilha.itens %}
+            <article class="trail-content-card status-{{ item.situacao }}{% if item.bloqueado %} is-locked{% endif %}">
+              <span class="trail-status-icon" aria-hidden="true">
+                {% if item.bloqueado %}🔒{% elif item.situacao == 'concluido' %}✓{% elif item.situacao == 'em_andamento' %}↗{% else %}{{ forloop.counter }}{% endif %}
+              </span>
+              <div class="trail-content-copy">
+                <div class="trail-content-meta">
+                  <span>ETAPA {{ item.conteudo.ordem }}</span>
+                  <span class="trail-status-label">
+                    {% if item.bloqueado %}Bloqueado{% elif item.situacao == 'concluido' %}Concluído{% elif item.situacao == 'em_andamento' %}Em andamento{% else %}Pendente{% endif %}
+                  </span>
+                </div>
+                <h3>{{ item.conteudo.titulo }}</h3>
+                {% if item.conteudo.descricao %}
+                  <p>{{ item.conteudo.descricao }}</p>
+                {% endif %}
+                {% if item.recomendar_revisao %}
+                  <p class="trail-recommendation">Recomendação: revise este conteúdo e pratique mais exercícios.</p>
+                {% elif item.progresso and item.situacao == 'concluido' %}
+                  <p class="trail-score">Aproveitamento: {{ item.progresso.aproveitamento }}%</p>
+                {% endif %}
+              </div>
+              {% if item.bloqueado %}
+                <span class="trail-action trail-action-disabled">Conclua o pré-requisito</span>
+              {% else %}
+                <a class="trail-action" href="{% url 'jogo:conteudo' item.conteudo.pk %}">
+                  {% if item.situacao == 'concluido' %}Revisar{% elif item.situacao == 'em_andamento' %}Continuar{% else %}Começar{% endif %}
+                  <span aria-hidden="true">→</span>
+                </a>
+              {% endif %}
+            </article>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="trail-empty">Nenhum conteúdo corresponde aos filtros selecionados.</p>
+      {% endif %}
+    </section>
+  {% empty %}
+    <div class="trail-empty-state">
+      <span aria-hidden="true">🗺️</span>
+      <h2>Nenhuma disciplina cadastrada</h2>
+      <p>As trilhas aparecerão aqui assim que houver disciplinas e conteúdos disponíveis.</p>
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}

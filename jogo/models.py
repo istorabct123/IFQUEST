@@ -1,7 +1,14 @@
 # jogo/models.py
+from datetime import timedelta
+
 from django.db import models
 from django.contrib.auth.models import User
-from django.core.validators import MinValueValidator, MaxValueValidator
+from django.core.exceptions import ValidationError
+from django.core.validators import MaxValueValidator, MinValueValidator
+from django.utils import timezone
+
+
+VIDAS_MAXIMAS = 5
 
 
 class Disciplina(models.Model):
@@ -12,14 +19,201 @@ class Disciplina(models.Model):
         return self.nome
 
 
+class Conteudo(models.Model):
+    disciplina = models.ForeignKey(
+        Disciplina,
+        on_delete=models.CASCADE,
+        related_name="conteudos",
+    )
+    titulo = models.CharField(max_length=180)
+    descricao = models.TextField(blank=True)
+    ordem = models.PositiveIntegerField()
+    material_teorico = models.TextField()
+    exemplos_praticos = models.TextField()
+    prerequisito = models.ForeignKey(
+        "self",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="proximos_conteudos",
+    )
+
+    class Meta:
+        ordering = ["disciplina__nome", "ordem", "id"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["disciplina", "ordem"],
+                name="unique_content_order_per_discipline",
+            ),
+        ]
+
+    def clean(self):
+        super().clean()
+        if not self.prerequisito_id:
+            return
+        if self.prerequisito_id == self.pk:
+            raise ValidationError({"prerequisito": "Um conteúdo não pode ser pré-requisito de si mesmo."})
+        if self.prerequisito.disciplina_id != self.disciplina_id:
+            raise ValidationError({"prerequisito": "O pré-requisito deve pertencer à mesma disciplina."})
+        if self.prerequisito.ordem >= self.ordem:
+            raise ValidationError({"prerequisito": "O pré-requisito deve aparecer antes na trilha."})
+
+    def __str__(self):
+        return f"{self.disciplina} · {self.ordem}. {self.titulo}"
+
+
+class ProgressoConteudo(models.Model):
+    class Situacao(models.TextChoices):
+        PENDENTE = "pendente", "Pendente"
+        EM_ANDAMENTO = "em_andamento", "Em andamento"
+        CONCLUIDO = "concluido", "Concluído"
+
+    aluno = models.ForeignKey(
+        "Aluno",
+        on_delete=models.CASCADE,
+        related_name="progresso_conteudos",
+    )
+    conteudo = models.ForeignKey(
+        Conteudo,
+        on_delete=models.CASCADE,
+        related_name="progressos",
+    )
+    situacao = models.CharField(
+        max_length=16,
+        choices=Situacao.choices,
+        default=Situacao.PENDENTE,
+    )
+    aproveitamento = models.PositiveSmallIntegerField(
+        default=0,
+        validators=[MinValueValidator(0), MaxValueValidator(100)],
+    )
+    tentativas = models.PositiveIntegerField(default=0)
+    questoes_respondidas = models.PositiveIntegerField(default=0)
+    questoes_corretas = models.PositiveIntegerField(default=0)
+    ultima_atividade = models.DateTimeField(null=True, blank=True)
+    data_conclusao = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["aluno", "conteudo"],
+                name="unique_student_content_progress",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.aluno} · {self.conteudo} · {self.get_situacao_display()}"
+
+
+class Conquista(models.Model):
+    class Categoria(models.TextChoices):
+        ESTUDO = "estudo", "Estudo"
+        CONSTANCIA = "constancia", "Constância"
+        DESEMPENHO = "desempenho", "Desempenho"
+        EXPLORACAO = "exploracao", "Exploração"
+
+    class Criterio(models.TextChoices):
+        QUESTOES_RESPONDIDAS = "questoes_respondidas", "Questões respondidas"
+        QUESTOES_CORRETAS = "questoes_corretas", "Questões corretas"
+        DIAS_SEGUIDOS = "dias_seguidos", "Dias consecutivos"
+        CONTEUDOS_CONCLUIDOS = "conteudos_concluidos", "Conteúdos concluídos"
+        APROVEITAMENTO_DISCIPLINA = "aproveitamento_disciplina", "Aproveitamento em uma disciplina"
+        DISCIPLINAS_ESTUDADAS = "disciplinas_estudadas", "Disciplinas estudadas"
+        QUIZZES_PERFEITOS = "quizzes_perfeitos", "Quizzes sem erros"
+
+    codigo = models.SlugField(max_length=60, unique=True)
+    nome = models.CharField(max_length=100)
+    descricao = models.TextField()
+    icone = models.CharField(max_length=16, default="🏅")
+    categoria = models.CharField(max_length=16, choices=Categoria.choices)
+    criterio = models.CharField(max_length=32, choices=Criterio.choices)
+    quantidade_necessaria = models.PositiveIntegerField(
+        default=1,
+        validators=[MinValueValidator(1)],
+    )
+    pontos_recompensa = models.PositiveIntegerField(default=0)
+    ativa = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ["categoria", "nome"]
+
+    def __str__(self):
+        return self.nome
+
+
+class ConquistaAluno(models.Model):
+    aluno = models.ForeignKey(
+        "Aluno",
+        on_delete=models.CASCADE,
+        related_name="conquistas",
+    )
+    conquista = models.ForeignKey(
+        Conquista,
+        on_delete=models.CASCADE,
+        related_name="alunos",
+    )
+    progresso_atual = models.PositiveIntegerField(default=0)
+    desbloqueada = models.BooleanField(default=False)
+    data_desbloqueio = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["aluno", "conquista"],
+                name="unique_achievement_per_student",
+            ),
+        ]
+        ordering = ["-desbloqueada", "conquista__categoria", "conquista__nome"]
+
+    def __str__(self):
+        return f"{self.aluno} · {self.conquista}"
+
+
 class Aluno(models.Model):
     usuario = models.OneToOneField(User, on_delete=models.CASCADE)
     matricula = models.CharField(max_length=20, unique=True)
     curso = models.CharField(max_length=100, blank=True)
     pontuacao_total = models.PositiveIntegerField(default=0)
+    vidas = models.PositiveSmallIntegerField(default=VIDAS_MAXIMAS)
+    vidas_atualizadas_em = models.DateField(null=True, blank=True)
+    dias_seguidos = models.PositiveIntegerField(default=0)
+    maior_streak = models.PositiveIntegerField(default=0)
+    ultimo_dia_ativo = models.DateField(null=True, blank=True)
 
     def __str__(self):
         return self.usuario.get_full_name() or self.usuario.username
+
+    @property
+    def streak_atual(self):
+        if self.ultimo_dia_ativo is None:
+            return 0
+        dias_sem_atividade = (timezone.localdate() - self.ultimo_dia_ativo).days
+        return self.dias_seguidos if 0 <= dias_sem_atividade <= 1 else 0
+
+    def atualizar_vidas(self):
+        hoje = timezone.localdate()
+        if self.vidas_atualizadas_em is None:
+            self.vidas_atualizadas_em = hoje
+            self.save(update_fields=["vidas_atualizadas_em"])
+        elif self.vidas_atualizadas_em < hoje:
+            self.vidas = VIDAS_MAXIMAS
+            self.vidas_atualizadas_em = hoje
+            self.save(update_fields=["vidas", "vidas_atualizadas_em"])
+        return self.vidas
+
+    def registrar_dia_ativo(self):
+        hoje = timezone.localdate()
+        if self.ultimo_dia_ativo == hoje:
+            return
+
+        if self.ultimo_dia_ativo == hoje - timedelta(days=1):
+            self.dias_seguidos += 1
+        else:
+            self.dias_seguidos = 1
+
+        self.maior_streak = max(self.maior_streak, self.dias_seguidos)
+        self.ultimo_dia_ativo = hoje
+        self.save(update_fields=["dias_seguidos", "maior_streak", "ultimo_dia_ativo"])
 
     def media_por_disciplina(self, disciplina):
         sessoes = self.sessaojogo_set.filter(disciplina=disciplina)
@@ -49,12 +243,37 @@ class Questao(models.Model):
     alternativa_b = models.CharField(max_length=255)
     alternativa_c = models.CharField(max_length=255)
     alternativa_d = models.CharField(max_length=255)
-    resposta_correta = models.CharField(max_length=1, choices=[("a", "A"), ("b", "B"), ("c", "C"), ("d", "D")])
+    resposta_correta = models.CharField(
+        max_length=1,
+        choices=[
+            ("a", "Alternativa A"),
+            ("b", "Alternativa B"),
+            ("c", "Alternativa C"),
+            ("d", "Alternativa D"),
+        ],
+    )
     nivel = models.CharField(max_length=10, choices=NIVEL_CHOICES, default="medio")
 
     ano_prova = models.PositiveIntegerField()
     edicao_prova = models.CharField(max_length=100, help_text="Ex: Processo Seletivo IFRN 2023.1")
     fonte = models.CharField(max_length=255, blank=True)
+    conteudo = models.ForeignKey(
+        Conteudo,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="questoes",
+    )
+
+    def clean(self):
+        super().clean()
+        if (
+            self.conteudo_id
+            and self.disciplina_id != self.conteudo.disciplina_id
+        ):
+            raise ValidationError({
+                "conteudo": "O conteúdo deve pertencer à mesma disciplina da questão."
+            })
 
     def __str__(self):
         return f"[{self.disciplina}] {self.enunciado[:50]}..."

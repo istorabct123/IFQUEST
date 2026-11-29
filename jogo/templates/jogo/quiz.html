@@ -1,9 +1,23 @@
 {% extends 'jogo/base.html' %}
 
-{% block title %}{{ sessao.disciplina.nome }} — IFQuest{% endblock %}
+{% block title %}{% if sessao %}{{ sessao.disciplina.nome }}{% else %}{{ disciplina.nome }}{% endif %} — IFQuest{% endblock %}
 
 {% block conteudo %}
+{% if sem_vidas %}
 <div class="question-card">
+  <h2>Suas vidas acabaram</h2>
+  <p>Você recupera todas as vidas na próxima virada do dia. Volte depois para continuar estudando.</p>
+  <div class="stat-chip">❤️ {{ aluno.vidas }}/5 vidas</div>
+  <p class="mt-4 mb-0">
+    <a class="btn btn-primary" href="{% url 'jogo:tabuleiro' %}">Voltar às matérias</a>
+  </p>
+</div>
+{% else %}
+<div class="question-card">
+  <div class="d-flex flex-wrap justify-content-between gap-2 mb-3">
+    <p class="mb-0" style="color: var(--color-text-muted);">❤️ {{ aluno.vidas }}/5 vidas</p>
+    <p class="mb-0" style="color: var(--color-text-muted);">🔥 {{ aluno.streak_atual }} dias de sequência</p>
+  </div>
   <p style="color: var(--color-text-muted); margin-bottom: 8px;">
     {{ sessao.disciplina.nome }} · Nível: {{ questao.get_nivel_display }}
   </p>
@@ -42,4 +56,5 @@
     </form>
   {% endif %}
 </div>
+{% endif %}
 {% endblock %}

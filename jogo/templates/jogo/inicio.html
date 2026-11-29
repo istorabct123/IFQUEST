@@ -3,28 +3,105 @@
 {% block title %}Início — IFQuest{% endblock %}
 
 {% block conteudo %}
-<div class="page-header">
-  <h2 style="margin:0;">Olá, {{ aluno.usuario.first_name|default:aluno.usuario.username }}!</h2>
-  <span class="stat-chip xp">⭐ {{ aluno.pontuacao_total }} XP</span>
-</div>
+<header class="dashboard-heading">
+  <div>
+    <p class="eyebrow">SEU ESPAÇO DE APRENDIZAGEM</p>
+    <h1>Olá, {{ aluno.usuario.first_name|default:aluno.usuario.username }}!</h1>
+    <p class="dashboard-intro">Um pequeno passo por dia leva você mais longe. Vamos continuar?</p>
+  </div>
+  <div class="dashboard-heading-stats">
+    <span class="stat-chip xp">⭐ {{ aluno.pontuacao_total }} XP</span>
+    <span class="stat-chip streak">🔥 {{ aluno.streak_atual }} dias</span>
+    <span class="stat-chip lives">❤️ {{ aluno.vidas }} vidas</span>
+  </div>
+</header>
 
-<div class="summary-card">
-  <p>Pontuação total</p>
-  <div class="pontuacao">{{ aluno.pontuacao_total }}</div>
-</div>
+<section class="welcome-banner">
+  <div class="welcome-copy">
+    <span class="banner-kicker">SUA PRÓXIMA CONQUISTA COMEÇA AGORA</span>
+    <h2>Aprenda no seu ritmo.<br>Conquiste no seu tempo.</h2>
+    <p>Escolha uma matéria, responda questões e acompanhe sua evolução.</p>
+    <a class="btn btn-primary" href="{% url 'jogo:tabuleiro' %}">Continuar estudando <span aria-hidden="true">→</span></a>
+  </div>
+  <div class="welcome-illustration" aria-hidden="true">
+    <span class="illustration-spark spark-one">✦</span>
+    <span class="illustration-spark spark-two">✦</span>
+    <div class="illustration-book">📚</div>
+    <div class="illustration-orbit"></div>
+  </div>
+</section>
 
-{% if disciplinas_prioritarias %}
-<div class="alerta-lista">
-  <h3>Você precisa treinar mais nestas matérias:</h3>
-  <ul>
-      {% for disciplina in disciplinas_prioritarias %}
-          <li>{{ disciplina.nome }}</li>
-      {% endfor %}
-  </ul>
-</div>
-{% endif %}
+<div class="dashboard-grid">
+  <div class="dashboard-main">
+    <section class="dashboard-panel">
+      <div class="panel-heading">
+        <div>
+          <p class="eyebrow">SEU PERCURSO</p>
+          <h2>Continue estudando</h2>
+        </div>
+        <a class="panel-link" href="{% url 'jogo:tabuleiro' %}">Todas as matérias <span aria-hidden="true">→</span></a>
+      </div>
 
-<p style="margin-top: 24px;">
-  <a class="btn btn-primary" href="{% url 'jogo:tabuleiro' %}">Ir para o Tabuleiro</a>
-</p>
+      <div class="subject-progress-list">
+        {% for disciplina in disciplinas_com_progresso %}
+          <a class="subject-progress-item" href="{% url 'jogo:quiz' disciplina.id %}">
+            <span class="subject-icon" aria-hidden="true">📘</span>
+            <span class="subject-progress-content">
+              <span class="subject-progress-title">{{ disciplina.nome }}</span>
+              <span class="progress-track"><span style="width: {{ disciplina.progresso_percentual }}%;"></span></span>
+            </span>
+            <span class="subject-progress-value">{{ disciplina.progresso_percentual }}%</span>
+          </a>
+        {% empty %}
+          <p class="empty-state">Ainda não há matérias cadastradas. Volte em breve para começar sua jornada.</p>
+        {% endfor %}
+      </div>
+    </section>
+
+    {% if disciplinas_prioritarias %}
+      <section class="focus-card">
+        <div class="focus-icon" aria-hidden="true">💡</div>
+        <div>
+          <p class="eyebrow">SUGESTÃO DE ESTUDO</p>
+          <h2>Pratique um pouco mais</h2>
+          <p>Estas matérias podem se beneficiar de uma revisão:</p>
+          <div class="focus-tags">
+            {% for disciplina in disciplinas_prioritarias %}
+              <span>{{ disciplina.nome }}</span>
+            {% endfor %}
+          </div>
+        </div>
+      </section>
+    {% endif %}
+  </div>
+
+  <aside class="dashboard-aside">
+    <section class="dashboard-panel progress-overview">
+      <div class="panel-heading">
+        <div>
+          <p class="eyebrow">SEU PROGRESSO</p>
+          <h2>Você está avançando</h2>
+        </div>
+        <span class="overview-icon" aria-hidden="true">✦</span>
+      </div>
+      <div class="overview-score">
+        <span class="overview-score-icon" aria-hidden="true">🏆</span>
+        <div><strong>{{ aluno.pontuacao_total }}</strong><span>pontos acumulados</span></div>
+      </div>
+      <div class="overview-metrics">
+        <div><strong>{{ missoes_concluidas }}</strong><span>missões</span></div>
+        <div><strong>{{ questoes_respondidas }}</strong><span>questões</span></div>
+      </div>
+      <a class="panel-link" href="{% url 'jogo:perfil' %}">Ver meu perfil <span aria-hidden="true">→</span></a>
+    </section>
+
+    <section class="streak-promo">
+      <span class="streak-promo-icon" aria-hidden="true">🔥</span>
+      <p class="eyebrow">SEQUÊNCIA DE ESTUDOS</p>
+      <strong>{{ aluno.streak_atual }} {% if aluno.streak_atual == 1 %}dia{% else %}dias{% endif %}</strong>
+      <p>Responda uma questão por dia para manter seu ritmo.</p>
+      <a href="{% url 'jogo:tabuleiro' %}">Estudar agora <span aria-hidden="true">→</span></a>
+    </section>
+  </aside>
+</div>
 {% endblock %}

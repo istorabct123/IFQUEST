@@ -4,21 +4,23 @@
 
 {% block conteudo %}
 <div class="result-card">
-  <h2>Missão concluída!</h2>
-  <p>{{ sessao.disciplina.nome }}</p>
+  <div class="result-icon" aria-hidden="true">✓</div>
+  <p class="eyebrow">MISSÃO CONCLUÍDA</p>
+  <h2>Mandou bem!</h2>
+  <p class="result-subtitle">{{ sessao.disciplina.nome }}</p>
 
-  <div class="result-xp">+{{ sessao.pontuacao }} pts</div>
+  <div class="result-xp">+{{ sessao.pontuacao }} <span>XP</span></div>
 
   {% if sessao.nota is not None %}
-    <p style="margin-top: 12px;">Nota: {{ sessao.nota }} / 10</p>
+    <div class="result-detail"><span>Nota da missão</span><strong>{{ sessao.nota }} / 10</strong></div>
   {% endif %}
   {% if sessao.tempo_medio_resposta %}
-    <p>Tempo médio por questão: {{ sessao.tempo_medio_resposta }}s</p>
+    <div class="result-detail"><span>Tempo médio por questão</span><strong>{{ sessao.tempo_medio_resposta }}s</strong></div>
   {% endif %}
 
-  <p style="margin-top: 32px; display: flex; gap: 12px; justify-content: center;">
+  <div class="result-actions">
     <a class="btn btn-primary" href="{% url 'jogo:tabuleiro' %}">Voltar ao tabuleiro</a>
-    <a class="btn btn-primary" href="{% url 'jogo:ranking' %}">Ver ranking</a>
-  </p>
+    <a class="btn btn-outline-primary" href="{% url 'jogo:ranking' %}">Ver ranking</a>
+  </div>
 </div>
 {% endblock %}

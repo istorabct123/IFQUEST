@@ -1,0 +1,118 @@
+{% extends 'jogo/base.html' %}
+
+{% block title %}{{ conteudo.titulo }} — IFQuest{% endblock %}
+
+{% block conteudo %}
+<nav class="trail-breadcrumb" aria-label="Navegação estrutural">
+  <a href="{% url 'jogo:mapa_estudos' %}">Mapa de Estudos</a>
+  <span aria-hidden="true">/</span>
+  <span>{{ conteudo.disciplina.nome }}</span>
+</nav>
+
+<header class="content-hero">
+  <div>
+    <p class="eyebrow">{{ conteudo.disciplina.nome }} · ETAPA {{ conteudo.ordem }}</p>
+    <h1>{{ conteudo.titulo }}</h1>
+    {% if conteudo.descricao %}<p>{{ conteudo.descricao }}</p>{% endif %}
+  </div>
+  <span class="content-state state-{{ progresso.situacao }}">
+    {% if progresso.situacao == 'concluido' %}✓ Concluído{% elif progresso.situacao == 'em_andamento' %}↗ Em andamento{% else %}Pendente{% endif %}
+  </span>
+</header>
+
+<div class="content-learning-layout">
+  <main class="content-learning-main">
+    <section class="learning-card theory-card">
+      <div class="learning-card-heading">
+        <span class="learning-card-icon" aria-hidden="true">📖</span>
+        <div><p class="eyebrow">APRENDA</p><h2>Material teórico</h2></div>
+      </div>
+      <div class="theory-copy">{{ conteudo.material_teorico|linebreaks }}</div>
+    </section>
+
+    {% if conteudo.exemplos_praticos %}
+      <section class="learning-card examples-card">
+        <div class="learning-card-heading">
+          <span class="learning-card-icon" aria-hidden="true">💡</span>
+          <div><p class="eyebrow">NA PRÁTICA</p><h2>Exemplos práticos</h2></div>
+        </div>
+        <div class="theory-copy">{{ conteudo.exemplos_praticos|linebreaks }}</div>
+      </section>
+    {% endif %}
+
+    {% if recomendar_revisao %}
+      <aside class="review-recommendation">
+        <span aria-hidden="true">🔁</span>
+        <div>
+          <strong>Vamos reforçar este conteúdo?</strong>
+          <p>Seu melhor aproveitamento ainda está abaixo de 80%. Revise a teoria e use a opção “Praticar” antes de tentar a avaliação novamente.</p>
+        </div>
+      </aside>
+    {% endif %}
+
+    <section class="learning-card assessment-card" id="exercicios">
+      <div class="learning-card-heading">
+        <span class="learning-card-icon" aria-hidden="true">✏️</span>
+        <div>
+          <p class="eyebrow">PRATIQUE E AVALIE</p>
+          <h2>Exercícios e avaliação</h2>
+        </div>
+      </div>
+      <p class="assessment-intro">Pratique sem registrar uma tentativa ou envie suas respostas para avaliar o aprendizado. É necessário alcançar 80% para concluir o conteúdo.</p>
+
+      {% if resultado_pratica %}
+        <div class="practice-result {% if resultado_pratica.aproveitamento >= 80 %}practice-result-success{% else %}practice-result-review{% endif %}">
+          <strong>{{ resultado_pratica.acertos }} de {{ resultado_pratica.total }} corretas · {{ resultado_pratica.aproveitamento }}%</strong>
+          <span>Esta prática não contou como tentativa de avaliação.</span>
+        </div>
+      {% endif %}
+
+      {% if questoes %}
+        <form method="post" class="trail-exercise-form">
+          {% csrf_token %}
+          {% for questao in questoes %}
+            <fieldset class="exercise-question">
+              <legend><span>Questão {{ forloop.counter }}</span>{{ questao.enunciado }}</legend>
+              <div class="trail-option-list">
+                {% for alternativa in questao.alternativas %}
+                  <label class="trail-answer{% if questao.resposta_pratica == alternativa.0 %}{% if questao.pratica_correta %} answer-correct{% else %} answer-wrong{% endif %}{% elif questao.resposta_pratica and alternativa.0 == questao.resposta_correta %} answer-correct{% endif %}">
+                    <input type="radio" name="questao_{{ questao.pk }}" value="{{ alternativa.0 }}" required {% if questao.resposta_pratica == alternativa.0 %}checked{% endif %}>
+                    <span class="answer-letter">{{ alternativa.0|upper }}</span>
+                    <span>{{ alternativa.1 }}</span>
+                  </label>
+                {% endfor %}
+              </div>
+            </fieldset>
+          {% endfor %}
+          <div class="assessment-actions">
+            <button class="btn btn-outline-primary" type="submit" name="acao" value="praticar">Praticar</button>
+            <button class="btn btn-primary" type="submit" name="acao" value="avaliar">Enviar avaliação</button>
+          </div>
+        </form>
+      {% else %}
+        <div class="trail-empty">Ainda não há questões vinculadas a este conteúdo. A avaliação ficará disponível assim que forem cadastradas.</div>
+      {% endif %}
+    </section>
+  </main>
+
+  <aside class="content-learning-aside">
+    <section class="learning-card content-progress-card">
+      <p class="eyebrow">SEU APROVEITAMENTO</p>
+      <strong class="content-score">{{ progresso.aproveitamento }}%</strong>
+      <div class="trail-progress-track">
+        <span style="width: {{ progresso.aproveitamento }}%;"></span>
+      </div>
+      <p>Melhor resultado nas avaliações deste conteúdo.</p>
+      <div class="content-attempts">
+        <span>Tentativas</span><strong>{{ progresso.tentativas }}</strong>
+      </div>
+      {% if progresso.data_conclusao %}
+        <div class="content-attempts">
+          <span>Concluído em</span><strong>{{ progresso.data_conclusao|date:"d/m/Y" }}</strong>
+        </div>
+      {% endif %}
+    </section>
+    <a class="content-back-link" href="{% url 'jogo:mapa_estudos' %}">← Voltar à trilha</a>
+  </aside>
+</div>
+{% endblock %}

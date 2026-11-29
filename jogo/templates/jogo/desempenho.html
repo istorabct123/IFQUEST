@@ -3,13 +3,26 @@
 {% block title %}Desempenho — IFQuest{% endblock %}
 
 {% block conteudo %}
-<h2>Seu desempenho</h2>
-
-<div class="summary-card">
-  <p>Pontuação total</p>
-  <div class="pontuacao">{{ aluno.pontuacao_total }}</div>
+<div class="page-header">
+  <div>
+    <p class="eyebrow">SUA EVOLUÇÃO</p>
+    <h2 class="mb-1">Meu desempenho</h2>
+    <p class="text-muted mb-0">Acompanhe suas sessões e resultados.</p>
+  </div>
+  <span class="stat-chip xp">⭐ {{ aluno.pontuacao_total }} XP</span>
 </div>
 
+<div class="summary-card">
+  <div class="performance-summary">
+    <div>
+      <p class="eyebrow">PONTUAÇÃO ACUMULADA</p>
+      <div class="pontuacao">{{ aluno.pontuacao_total }} <span>XP</span></div>
+    </div>
+    <a class="btn btn-primary" href="{% url 'jogo:tabuleiro' %}">Continuar estudando</a>
+  </div>
+</div>
+
+<div class="table-responsive">
 <table class="data-table">
   <thead>
     <tr>
@@ -34,4 +47,5 @@
     {% endfor %}
   </tbody>
 </table>
+</div>
 {% endblock %}
