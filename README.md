@@ -147,6 +147,7 @@ Se o arquivo `requirements.txt` não existir ou estiver vazio, instale o Django 
 
 ```powershell
 pip install django
+python -m pip install python-dotenv
 ```
 
 Confira a instalação:
