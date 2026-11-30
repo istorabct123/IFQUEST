@@ -3,6 +3,7 @@ from unittest.mock import patch
 
 from django.contrib.auth.models import User
 from django.core.exceptions import ValidationError
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
@@ -21,6 +22,228 @@ from .models import (
     VIDAS_MAXIMAS,
 )
 from .achievement_service import atualizar_conquistas
+from .forms import ImportarQuestoesForm
+from .services.importador_json import ImportadorQuestoesJson
+import json
+
+
+class JsonImportTests(TestCase):
+    def setUp(self):
+        self.disciplina = Disciplina.objects.create(nome="Português")
+
+    def arquivo_json(self, dados):
+        conteudo = json.dumps(dados, ensure_ascii=False).encode("utf-8")
+        return SimpleUploadedFile("apostila.json", conteudo, content_type="application/json")
+
+    def dados_validos(self):
+        return {
+            "tipo_exportacao": "apostila",
+            "exportado_em": "2026-11-29T18:33:51Z",
+            "apostila": {
+                "id": 4,
+                "nome": "Apostila de Português",
+                "materia": {"id": 4, "nome": "Português"},
+            },
+            "questoes": [
+                {
+                    "id": 5868,
+                    "assunto": "Texto",
+                    "enunciado": "Qual é a alternativa correta?",
+                    "banca": "CFN",
+                    "ano": 2016,
+                    "tipo": "multipla_escolha",
+                    "alternativa_correta": 3,
+                    "alternativas": [
+                        {"letra": "A", "texto": "Primeira", "correta": False},
+                        {"letra": "B", "texto": "Segunda", "correta": False},
+                        {"letra": "C", "texto": "Terceira", "correta": False},
+                        {"letra": "D", "texto": "Quarta", "correta": True},
+                    ],
+                }
+            ],
+        }
+
+    def test_importa_apostila_valida_e_repete_como_duplicata(self):
+        importador = ImportadorQuestoesJson(self.disciplina)
+        analise = importador.analisar(self.arquivo_json(self.dados_validos()))
+        relatorio = importador.importar(
+            analise,
+            self.disciplina,
+            User.objects.create_superuser("admin", "admin@example.com", "senha"),
+        )
+        self.assertEqual(relatorio["importadas"], 1)
+        self.assertTrue(Questao.objects.filter(disciplina=self.disciplina).exists())
+
+        repetida = importador.analisar(self.arquivo_json(self.dados_validos()))
+        relatorio2 = importador.importar(repetida, self.disciplina, User.objects.create(username="admin2"))
+        self.assertEqual(relatorio2["duplicadas"], 1)
+        self.assertEqual(Questao.objects.filter(disciplina=self.disciplina).count(), 1)
+
+    def test_rejeita_questao_sem_alternativas(self):
+        dados = self.dados_validos()
+        dados["questoes"][0]["alternativas"] = []
+        analise = ImportadorQuestoesJson(self.disciplina).analisar(self.arquivo_json(dados))
+        self.assertFalse(analise["preview"][0]["valida"])
+        self.assertIn("A questão não possui alternativas.", analise["preview"][0]["erros"])
+
+    def test_rejeita_gabarito_invalido_e_divergente(self):
+        dados = self.dados_validos()
+        dados["questoes"][0]["alternativa_correta"] = 9
+        analise = ImportadorQuestoesJson(self.disciplina).analisar(self.arquivo_json(dados))
+        self.assertFalse(analise["preview"][0]["valida"])
+
+        dados = self.dados_validos()
+        dados["questoes"][0]["alternativa_correta"] = 0
+        analise = ImportadorQuestoesJson(self.disciplina).analisar(self.arquivo_json(dados))
+        self.assertFalse(analise["preview"][0]["valida"])
+        self.assertTrue(
+            any("diverge" in erro for erro in analise["preview"][0]["erros"])
+        )
+
+    def test_rejeita_json_corrompido(self):
+        arquivo = SimpleUploadedFile("apostila.json", b"{ invalido", content_type="application/json")
+        with self.assertRaises(ValueError):
+            ImportadorQuestoesJson(self.disciplina).analisar(arquivo)
+
+    def test_limite_json_e_de_10_mb_e_valida_antes_do_processamento(self):
+        arquivo_valido = SimpleUploadedFile(
+            "apostila.json",
+            b" " * (10 * 1024 * 1024),
+            content_type="application/json",
+        )
+        form = ImportarQuestoesForm(
+            data={},
+            files={"arquivo": arquivo_valido},
+        )
+        self.assertTrue(form.is_valid())
+
+        arquivo_grande = SimpleUploadedFile(
+            "apostila.json",
+            b" " * (10 * 1024 * 1024 + 1),
+            content_type="application/json",
+        )
+        form = ImportarQuestoesForm(
+            data={},
+            files={"arquivo": arquivo_grande},
+        )
+        self.assertFalse(form.is_valid())
+        self.assertIn("limite de 10 MB", " ".join(form.errors["arquivo"]))
+
+        with self.assertRaisesRegex(ValueError, "limite de 10 MB"):
+            ImportadorQuestoesJson(self.disciplina).analisar(arquivo_grande)
+
+    def test_importa_questao_com_alternativa_e(self):
+        dados = self.dados_validos()
+        dados["questoes"][0]["alternativa_correta"] = 4
+        dados["questoes"][0]["alternativas"] = [
+            {"letra": "A", "texto": "Primeira", "correta": False},
+            {"letra": "B", "texto": "Segunda", "correta": False},
+            {"letra": "C", "texto": "Terceira", "correta": False},
+            {"letra": "D", "texto": "Quarta", "correta": False},
+            {"letra": "E", "texto": "Quinta", "correta": True},
+        ]
+        analise = ImportadorQuestoesJson(self.disciplina).analisar(self.arquivo_json(dados))
+        self.assertTrue(analise["preview"][0]["valida"])
+        self.assertEqual(analise["preview"][0]["gabarito"], "e")
+
+        relatorio = ImportadorQuestoesJson(self.disciplina).importar(
+            analise,
+            self.disciplina,
+            User.objects.create_superuser("admin-e", "admin-e@example.com", "senha"),
+        )
+        questao = Questao.objects.get(disciplina=self.disciplina)
+        self.assertEqual(relatorio["importadas"], 1)
+        self.assertEqual(questao.alternativa_e, "Quinta")
+        self.assertEqual(questao.resposta_correta, "e")
+
+    def test_rejeita_alternativas_inconsecutivas_ou_fora_do_limite(self):
+        dados = self.dados_validos()
+        dados["questoes"][0]["alternativas"] = [
+            {"letra": "A", "texto": "Primeira", "correta": False},
+            {"letra": "B", "texto": "Segunda", "correta": False},
+            {"letra": "C", "texto": "Terceira", "correta": False},
+            {"letra": "E", "texto": "Quinta", "correta": True},
+        ]
+        analise = ImportadorQuestoesJson(self.disciplina).analisar(self.arquivo_json(dados))
+        self.assertFalse(analise["preview"][0]["valida"])
+        self.assertTrue(
+            any("consecutivas" in erro for erro in analise["preview"][0]["erros"])
+        )
+
+        dados = self.dados_validos()
+        dados["questoes"][0]["alternativas"].append(
+            {"letra": "F", "texto": "Sexta", "correta": False}
+        )
+        analise = ImportadorQuestoesJson(self.disciplina).analisar(self.arquivo_json(dados))
+        self.assertFalse(analise["preview"][0]["valida"])
+
+    def test_importa_alternativas_maiores_que_255_caracteres(self):
+        dados = self.dados_validos()
+        dados["questoes"][0]["alternativas"][0]["texto"] = "A" * 291
+        dados["questoes"][0]["alternativas"][1]["texto"] = "B" * 468
+        dados["questoes"][0]["alternativas"][2]["texto"] = "C" * 281
+        analise = ImportadorQuestoesJson(self.disciplina).analisar(self.arquivo_json(dados))
+        admin = User.objects.create_superuser("admin-long", "long@example.com", "senha")
+        relatorio = ImportadorQuestoesJson(self.disciplina).importar(
+            analise,
+            self.disciplina,
+            admin,
+        )
+        questao = Questao.objects.get(disciplina=self.disciplina)
+        self.assertEqual(relatorio["importadas"], 1)
+        self.assertEqual(len(questao.alternativa_a), 291)
+        self.assertEqual(len(questao.alternativa_b), 468)
+        self.assertEqual(len(questao.alternativa_c), 281)
+
+    def test_rejeita_ano_ausente_com_nome_do_campo_e_id(self):
+        dados = self.dados_validos()
+        dados["questoes"][0]["ano"] = None
+        analise = ImportadorQuestoesJson(self.disciplina).analisar(self.arquivo_json(dados))
+        admin = User.objects.create_superuser("admin-year", "year@example.com", "senha")
+        relatorio = ImportadorQuestoesJson(self.disciplina).importar(
+            analise,
+            self.disciplina,
+            admin,
+        )
+        self.assertEqual(relatorio["rejeitadas"], 1)
+        self.assertEqual(relatorio["erros"][0]["id_externo"], "5868")
+        self.assertIn("ano_prova", relatorio["erros"][0]["erros"][0])
+
+    def test_responde_alternativa_e_e_preserva_historico(self):
+        dados = self.dados_validos()
+        dados["questoes"][0]["alternativa_correta"] = 4
+        dados["questoes"][0]["alternativas"] = [
+            {"letra": "A", "texto": "Primeira", "correta": False},
+            {"letra": "B", "texto": "Segunda", "correta": False},
+            {"letra": "C", "texto": "Terceira", "correta": False},
+            {"letra": "D", "texto": "Quarta", "correta": False},
+            {"letra": "E", "texto": "Quinta", "correta": True},
+        ]
+        analise = ImportadorQuestoesJson(self.disciplina).analisar(self.arquivo_json(dados))
+        admin = User.objects.create_superuser("respostas-admin", "resp@example.com", "senha")
+        ImportadorQuestoesJson(self.disciplina).importar(analise, self.disciplina, admin)
+        questao = Questao.objects.get(disciplina=self.disciplina)
+
+        usuario = User.objects.create_user(username="aluno-e")
+        aluno = Aluno.objects.create(
+            usuario=usuario,
+            matricula="ALUNO-E",
+            vidas_atualizadas_em=timezone.localdate(),
+        )
+        sessao = SessaoJogo.objects.create(aluno=aluno, disciplina=self.disciplina)
+        self.client.force_login(usuario)
+        session = self.client.session
+        session["sessao_id"] = sessao.pk
+        session.save()
+
+        response = self.client.post(
+            reverse("jogo:responder", args=[questao.pk]),
+            {"resposta": "e"},
+        )
+        resposta = RespostaAluno.objects.get(sessao=sessao, questao=questao)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(resposta.resposta_escolhida, "e")
+        self.assertTrue(resposta.correta)
 
 
 class StreakAndLivesTests(TestCase):

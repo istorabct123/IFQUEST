@@ -1,0 +1,97 @@
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+
+{% block content %}
+<div id="content-main">
+  <h1>{{ title }}</h1>
+
+  {% if relatorio %}
+    <div class="module">
+      <h2>Importação concluída</h2>
+      <p><strong>Apostila:</strong> {{ relatorio.apostila }}</p>
+      <p><strong>Disciplina:</strong> {{ relatorio.disciplina }}</p>
+      <ul>
+        <li>Questões encontradas: {{ relatorio.total }}</li>
+        <li>Questões importadas: {{ relatorio.importadas }}</li>
+        <li>Duplicadas: {{ relatorio.duplicadas }}</li>
+        <li>Rejeitadas por inconsistência: {{ relatorio.rejeitadas }}</li>
+        <li>Sem gabarito: {{ relatorio.sem_gabarito }}</li>
+      </ul>
+      {% if relatorio.erros %}
+        <h3>Detalhes dos erros</h3>
+        <ul>
+          {% for erro in relatorio.erros %}
+            <li>
+              Questão {{ erro.numero }}{% if erro.id_externo %} (ID REVISOR {{ erro.id_externo }}){% endif %}:
+              {{ erro.erros|join:", " }}
+            </li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+    </div>
+    <p><a class="button" href="{% url 'admin:jogo_importar_questoes' %}">Nova importação</a></p>
+  {% else %}
+    <form method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+      <input type="hidden" name="acao" value="analisar">
+      {{ form.as_p }}
+      <button type="submit" class="default">Analisar arquivo</button>
+    </form>
+
+    {% if analise %}
+      <div class="module" style="margin-top: 20px;">
+        <h2>Dados da apostila</h2>
+        <p><strong>Nome:</strong> {{ analise.nome_apostila }}</p>
+        <p><strong>Disciplina:</strong>
+          {{ disciplina_selecionada.nome }}
+          {% if analise.disciplina_auto %}(associação automática){% endif %}
+        </p>
+        <p><strong>Total de questões:</strong> {{ analise.total }}</p>
+        <p><strong>Data de exportação:</strong> {{ analise.exportado_em|default:"Não informada" }}</p>
+        <p><strong>Banca predominante:</strong> {{ analise.banca_predominante|default:"Não identificada" }}</p>
+
+        <h3>Pré-visualização</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Questão</th>
+              <th>Assunto</th>
+              <th>Banca</th>
+              <th>Ano</th>
+              <th>Alternativas</th>
+              <th>Situação</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in analise.preview %}
+              <tr>
+                <td>
+                  <strong>{{ item.numero }}.</strong> {{ item.enunciado|truncatechars:220 }}
+                  {% for alternativa in item.alternativas %}
+                    <div>{{ alternativa.letra }}. {{ alternativa.texto }}</div>
+                  {% endfor %}
+                </td>
+                <td>{{ item.assunto|default:"-" }}</td>
+                <td>{{ item.banca|default:"-" }}</td>
+                <td>{{ item.ano|default:"-" }}</td>
+                <td>{{ item.alternativas|length }}</td>
+                <td>
+                  {{ item.situacoes|join:", " }}
+                  {% if item.erros %}<br><strong>Erros:</strong> {{ item.erros|join:"; " }}{% endif %}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+
+        <form method="post" style="margin-top: 20px;">
+          {% csrf_token %}
+          <input type="hidden" name="acao" value="confirmar">
+          <input type="hidden" name="disciplina" value="{{ analise.disciplina_id }}">
+          <button type="submit" class="default">Confirmar importação</button>
+        </form>
+      </div>
+    {% endif %}
+  {% endif %}
+</div>
+{% endblock %}

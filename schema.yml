@@ -1,0 +1,789 @@
+openapi: 3.0.3
+info:
+  title: IFQUEST API
+  version: 1.0.0
+  description: API mobile oficial da plataforma IFQUEST.
+paths:
+  /api/v1/auth/login/:
+    post:
+      operationId: auth_login_create
+      tags:
+      - auth
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/v1/auth/logout/:
+    post:
+      operationId: auth_logout_create
+      tags:
+      - auth
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/auth/profile/:
+    get:
+      operationId: auth_profile_retrieve
+      tags:
+      - auth
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Profile'
+          description: ''
+    patch:
+      operationId: auth_profile_partial_update
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedProfile'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedProfile'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedProfile'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Profile'
+          description: ''
+  /api/v1/auth/refresh/:
+    post:
+      operationId: auth_refresh_create
+      description: |-
+        Takes a refresh type JSON web token and returns an access type JSON web
+        token if the refresh token is valid.
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TokenRefresh'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TokenRefresh'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TokenRefresh'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenRefresh'
+          description: ''
+  /api/v1/auth/register/:
+    post:
+      operationId: auth_register_create
+      tags:
+      - auth
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/v1/conquistas/:
+    get:
+      operationId: conquistas_retrieve
+      tags:
+      - conquistas
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/desempenho/:
+    get:
+      operationId: desempenho_retrieve
+      tags:
+      - desempenho
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/disciplinas/:
+    get:
+      operationId: disciplinas_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      tags:
+      - disciplinas
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedDisciplinaList'
+          description: ''
+  /api/v1/disciplinas/{id}/:
+    get:
+      operationId: disciplinas_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - disciplinas
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Disciplina'
+          description: ''
+  /api/v1/metas/:
+    get:
+      operationId: metas_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      tags:
+      - metas
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedMetaList'
+          description: ''
+    post:
+      operationId: metas_create
+      tags:
+      - metas
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Meta'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Meta'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Meta'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Meta'
+          description: ''
+  /api/v1/questoes/:
+    get:
+      operationId: questoes_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      tags:
+      - questoes
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedQuestaoPublicaList'
+          description: ''
+  /api/v1/quiz/{id}/:
+    get:
+      operationId: quiz_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - quiz
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/quiz/{id}/responder/:
+    post:
+      operationId: quiz_responder_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - quiz
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/quiz/{id}/resultado/:
+    get:
+      operationId: quiz_resultado_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - quiz
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/quiz/iniciar/:
+    post:
+      operationId: quiz_iniciar_create
+      tags:
+      - quiz
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/ranking/:
+    get:
+      operationId: ranking_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      tags:
+      - ranking
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedRankingList'
+          description: ''
+  /api/v1/ranking/minha-posicao/:
+    get:
+      operationId: ranking_minha_posicao_retrieve
+      tags:
+      - ranking
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/trilhas/:
+    get:
+      operationId: trilhas_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      tags:
+      - trilhas
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedTrilhaDisciplinaList'
+          description: ''
+  /api/v1/trilhas/{id}/:
+    get:
+      operationId: trilhas_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - trilhas
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TrilhaDisciplina'
+          description: ''
+components:
+  schemas:
+    Conteudo:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        titulo:
+          type: string
+          maxLength: 180
+        descricao:
+          type: string
+        ordem:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        material_teorico:
+          type: string
+        exemplos_praticos:
+          type: string
+        prerequisito:
+          type: integer
+          nullable: true
+        progresso:
+          allOf:
+          - $ref: '#/components/schemas/ProgressoConteudo'
+          nullable: true
+          readOnly: true
+      required:
+      - exemplos_praticos
+      - id
+      - material_teorico
+      - ordem
+      - progresso
+      - titulo
+    Disciplina:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        nome:
+          type: string
+          maxLength: 100
+        descricao:
+          type: string
+        total_questoes:
+          type: integer
+          readOnly: true
+      required:
+      - id
+      - nome
+      - total_questoes
+    Meta:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        disciplina:
+          allOf:
+          - $ref: '#/components/schemas/Disciplina'
+          readOnly: true
+        disciplina_id:
+          type: integer
+          writeOnly: true
+        nota_alvo:
+          type: number
+          format: double
+          maximum: 10.0
+          minimum: 0.0
+        concluida:
+          type: boolean
+          readOnly: true
+        data_criacao:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - concluida
+      - data_criacao
+      - disciplina
+      - disciplina_id
+      - id
+      - nota_alvo
+    NivelEnum:
+      enum:
+      - facil
+      - medio
+      - dificil
+      type: string
+      description: |-
+        * `facil` - Fácil
+        * `medio` - Médio
+        * `dificil` - Difícil
+    PaginatedDisciplinaList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Disciplina'
+    PaginatedMetaList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Meta'
+    PaginatedQuestaoPublicaList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/QuestaoPublica'
+    PaginatedRankingList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Ranking'
+    PaginatedTrilhaDisciplinaList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/TrilhaDisciplina'
+    PatchedProfile:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        username:
+          type: string
+          readOnly: true
+          description: Required. 150 characters or fewer. Letters, digits and @/./+/-/_
+            only.
+        first_name:
+          type: string
+          maxLength: 150
+        last_name:
+          type: string
+          maxLength: 150
+        matricula:
+          type: string
+          readOnly: true
+        curso:
+          type: string
+        pontuacao_total:
+          type: integer
+          readOnly: true
+        vidas:
+          type: integer
+          readOnly: true
+        dias_seguidos:
+          type: integer
+          readOnly: true
+    Profile:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        username:
+          type: string
+          readOnly: true
+          description: Required. 150 characters or fewer. Letters, digits and @/./+/-/_
+            only.
+        first_name:
+          type: string
+          maxLength: 150
+        last_name:
+          type: string
+          maxLength: 150
+        matricula:
+          type: string
+          readOnly: true
+        curso:
+          type: string
+        pontuacao_total:
+          type: integer
+          readOnly: true
+        vidas:
+          type: integer
+          readOnly: true
+        dias_seguidos:
+          type: integer
+          readOnly: true
+      required:
+      - curso
+      - dias_seguidos
+      - id
+      - matricula
+      - pontuacao_total
+      - username
+      - vidas
+    ProgressoConteudo:
+      type: object
+      properties:
+        situacao:
+          $ref: '#/components/schemas/SituacaoEnum'
+        aproveitamento:
+          type: integer
+          maximum: 100
+          minimum: 0
+        tentativas:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        questoes_respondidas:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        questoes_corretas:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        ultima_atividade:
+          type: string
+          format: date-time
+          nullable: true
+        data_conclusao:
+          type: string
+          format: date-time
+          nullable: true
+    QuestaoPublica:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        disciplina:
+          type: integer
+        enunciado:
+          type: string
+        alternativas:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+          readOnly: true
+        nivel:
+          $ref: '#/components/schemas/NivelEnum'
+        ano_prova:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        edicao_prova:
+          type: string
+          description: 'Ex: Processo Seletivo IFRN 2023.1'
+          maxLength: 100
+        fonte:
+          type: string
+          maxLength: 255
+        conteudo:
+          type: integer
+          nullable: true
+      required:
+      - alternativas
+      - ano_prova
+      - disciplina
+      - edicao_prova
+      - enunciado
+      - id
+    Ranking:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        username:
+          type: string
+          readOnly: true
+        nome:
+          type: string
+          readOnly: true
+        pontuacao_acumulada:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        tempo_medio_geral:
+          type: number
+          format: double
+      required:
+      - id
+      - nome
+      - username
+    SituacaoEnum:
+      enum:
+      - pendente
+      - em_andamento
+      - concluido
+      type: string
+      description: |-
+        * `pendente` - Pendente
+        * `em_andamento` - Em andamento
+        * `concluido` - Concluído
+    TokenRefresh:
+      type: object
+      properties:
+        access:
+          type: string
+          readOnly: true
+        refresh:
+          type: string
+      required:
+      - access
+      - refresh
+    TrilhaDisciplina:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        nome:
+          type: string
+          maxLength: 100
+        descricao:
+          type: string
+        total_questoes:
+          type: integer
+          readOnly: true
+        conteudos:
+          type: array
+          items:
+            $ref: '#/components/schemas/Conteudo'
+          readOnly: true
+      required:
+      - conteudos
+      - id
+      - nome
+      - total_questoes
+  securitySchemes:
+    jwtAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT

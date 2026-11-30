@@ -38,6 +38,9 @@
       <div class="option-btn {% if resposta_correta == 'b' %}correct{% endif %}">{{ questao.alternativa_b }}</div>
       <div class="option-btn {% if resposta_correta == 'c' %}correct{% endif %}">{{ questao.alternativa_c }}</div>
       <div class="option-btn {% if resposta_correta == 'd' %}correct{% endif %}">{{ questao.alternativa_d }}</div>
+      {% if questao.alternativa_e %}
+        <div class="option-btn {% if resposta_correta == 'e' %}correct{% endif %}">{{ questao.alternativa_e }}</div>
+      {% endif %}
     </div>
 
     <p style="margin-top: 24px;">
@@ -53,6 +56,9 @@
       <button type="submit" name="resposta" value="b" class="option-btn">{{ questao.alternativa_b }}</button>
       <button type="submit" name="resposta" value="c" class="option-btn">{{ questao.alternativa_c }}</button>
       <button type="submit" name="resposta" value="d" class="option-btn">{{ questao.alternativa_d }}</button>
+      {% if questao.alternativa_e %}
+        <button type="submit" name="resposta" value="e" class="option-btn">{{ questao.alternativa_e }}</button>
+      {% endif %}
     </form>
   {% endif %}
 </div>

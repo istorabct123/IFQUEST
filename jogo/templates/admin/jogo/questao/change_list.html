@@ -1,0 +1,10 @@
+{% extends "admin/change_list.html" %}
+
+{% block object-tools-items %}
+  <li>
+    <a href="{% url 'admin:jogo_importar_questoes' %}" class="addlink">
+      Importar questões de apostilas
+    </a>
+  </li>
+  {{ block.super }}
+{% endblock %}

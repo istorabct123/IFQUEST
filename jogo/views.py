@@ -320,7 +320,10 @@ def conteudo(request, conteudo_id):
         respostas = {}
         for questao in questoes:
             resposta = request.POST.get(f"questao_{questao.pk}")
-            if resposta not in {"a", "b", "c", "d"}:
+            alternativas_validas = {"a", "b", "c", "d"}
+            if questao.alternativa_e:
+                alternativas_validas.add("e")
+            if resposta not in alternativas_validas:
                 messages.error(request, "Responda todas as questões antes de continuar.")
                 return redirect("jogo:conteudo", conteudo_id=item.pk)
             respostas[questao.pk] = resposta
@@ -425,6 +428,8 @@ def conteudo(request, conteudo_id):
             ("c", questao.alternativa_c),
             ("d", questao.alternativa_d),
         ]
+        if questao.alternativa_e:
+            questao.alternativas.append(("e", questao.alternativa_e))
 
     return render(request, "jogo/conteudo.html", {
         "conteudo": item,
@@ -514,7 +519,10 @@ def responder(request, questao_id):
         return redirect('jogo:quiz', disciplina_id=sessao.disciplina_id)
 
     resposta_escolhida = request.POST.get('resposta')
-    if resposta_escolhida not in {'a', 'b', 'c', 'd'}:
+    alternativas_validas = {"a", "b", "c", "d"}
+    if questao.alternativa_e:
+        alternativas_validas.add("e")
+    if resposta_escolhida not in alternativas_validas:
         messages.error(request, 'Selecione uma alternativa válida.')
         return redirect('jogo:quiz', disciplina_id=sessao.disciplina_id)
 

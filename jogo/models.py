@@ -239,10 +239,11 @@ class Questao(models.Model):
 
     disciplina = models.ForeignKey(Disciplina, on_delete=models.CASCADE, related_name="questoes")
     enunciado = models.TextField()
-    alternativa_a = models.CharField(max_length=255)
-    alternativa_b = models.CharField(max_length=255)
-    alternativa_c = models.CharField(max_length=255)
-    alternativa_d = models.CharField(max_length=255)
+    alternativa_a = models.TextField()
+    alternativa_b = models.TextField()
+    alternativa_c = models.TextField()
+    alternativa_d = models.TextField()
+    alternativa_e = models.TextField(blank=True)
     resposta_correta = models.CharField(
         max_length=1,
         choices=[
@@ -250,6 +251,7 @@ class Questao(models.Model):
             ("b", "Alternativa B"),
             ("c", "Alternativa C"),
             ("d", "Alternativa D"),
+            ("e", "Alternativa E"),
         ],
     )
     nivel = models.CharField(max_length=10, choices=NIVEL_CHOICES, default="medio")
@@ -267,6 +269,19 @@ class Questao(models.Model):
 
     def clean(self):
         super().clean()
+        alternativas = {
+            "a": self.alternativa_a,
+            "b": self.alternativa_b,
+            "c": self.alternativa_c,
+            "d": self.alternativa_d,
+            "e": self.alternativa_e,
+        }
+        if not all(str(alternativas[letra] or "").strip() for letra in ("a", "b", "c", "d")):
+            raise ValidationError({"alternativa_d": "As alternativas A, B, C e D são obrigatórias."})
+        if self.resposta_correta == "e" and not str(self.alternativa_e or "").strip():
+            raise ValidationError({
+                "alternativa_e": "Informe a alternativa E ou altere o gabarito.",
+            })
         if (
             self.conteudo_id
             and self.disciplina_id != self.conteudo.disciplina_id
@@ -277,6 +292,59 @@ class Questao(models.Model):
 
     def __str__(self):
         return f"[{self.disciplina}] {self.enunciado[:50]}..."
+
+
+class ImportacaoApostila(models.Model):
+    sistema_origem = models.CharField(max_length=50, default="REVISOR")
+    id_apostila_externo = models.CharField(max_length=100)
+    nome_apostila = models.CharField(max_length=255)
+    disciplina = models.ForeignKey(
+        Disciplina,
+        on_delete=models.PROTECT,
+        related_name="importacoes_apostilas",
+    )
+    data_importacao = models.DateTimeField(auto_now_add=True)
+    criado_por = models.ForeignKey(
+        User,
+        on_delete=models.SET_NULL,
+        null=True,
+        related_name="importacoes_apostilas",
+    )
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["sistema_origem", "id_apostila_externo"],
+                name="unique_external_workbook_import",
+            )
+        ]
+
+    def __str__(self):
+        return self.nome_apostila
+
+
+class OrigemQuestao(models.Model):
+    questao = models.OneToOneField(
+        Questao,
+        on_delete=models.CASCADE,
+        related_name="origem_importacao",
+    )
+    sistema_origem = models.CharField(max_length=50, default="REVISOR")
+    id_apostila_externo = models.CharField(max_length=100)
+    id_questao_externo = models.CharField(max_length=100)
+    importacao = models.ForeignKey(
+        ImportacaoApostila,
+        on_delete=models.PROTECT,
+        related_name="questoes",
+    )
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["sistema_origem", "id_apostila_externo", "id_questao_externo"],
+                name="unique_external_question_origin",
+            )
+        ]
 
 
 class SessaoJogo(models.Model):

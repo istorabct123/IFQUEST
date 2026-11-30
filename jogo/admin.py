@@ -1,4 +1,10 @@
 from django.contrib import admin
+from django.shortcuts import render
+from django.urls import path
+import unicodedata
+
+from .forms import ImportarQuestoesForm
+from .services.importador_json import ImportadorQuestoesJson
 from .models import (
     Aluno,
     Conquista,
@@ -28,6 +34,87 @@ class QuestaoAdmin(admin.ModelAdmin):
     list_display = ('disciplina', 'conteudo', 'enunciado', 'nivel', 'resposta_correta')
     list_filter = ('disciplina', 'conteudo', 'nivel')
     search_fields = ('enunciado',)
+    change_list_template = "admin/jogo/questao/change_list.html"
+
+    def get_urls(self):
+        urls = super().get_urls()
+        custom_urls = [
+            path(
+                "importar-questoes/",
+                self.admin_site.admin_view(self.importar_questoes),
+                name="jogo_importar_questoes",
+            ),
+        ]
+        return custom_urls + urls
+
+    def _normalizar_nome_disciplina(self, nome):
+        nome = unicodedata.normalize("NFKC", str(nome or "")).strip().lower()
+        return " ".join(nome.split())
+
+    def importar_questoes(self, request):
+        form = ImportarQuestoesForm(request.POST or None, request.FILES or None)
+        contexto = {
+            "title": "Importar questões de apostilas",
+            "opts": self.model._meta,
+            "form": form,
+            "analise": None,
+            "relatorio": None,
+        }
+
+        if request.method == "POST" and request.POST.get("acao") == "confirmar":
+            analise = request.session.get("ifquest_importacao_json")
+            disciplina_id = request.POST.get("disciplina")
+            if not analise or not disciplina_id:
+                form.add_error(None, "Analise o arquivo novamente antes de confirmar.")
+            else:
+                try:
+                    disciplina = Disciplina.objects.get(pk=disciplina_id)
+                    relatorio = ImportadorQuestoesJson(disciplina).importar(
+                        analise,
+                        disciplina,
+                        request.user,
+                    )
+                    request.session.pop("ifquest_importacao_json", None)
+                    contexto["relatorio"] = relatorio
+                except Exception as exc:
+                    form.add_error(None, f"Falha durante a importação: {exc}")
+            return render(request, "admin/jogo/importar_questoes.html", contexto)
+
+        if request.method == "POST" and request.POST.get("acao") == "analisar":
+            if form.is_valid():
+                try:
+                    disciplina = form.cleaned_data["disciplina"]
+                    analise = ImportadorQuestoesJson(disciplina).analisar(
+                        form.cleaned_data["arquivo"]
+                    )
+
+                    if disciplina is None:
+                        nome_normalizado = self._normalizar_nome_disciplina(
+                            analise["materia_nome"]
+                        )
+                        correspondencias = [
+                            item for item in Disciplina.objects.all()
+                            if self._normalizar_nome_disciplina(item.nome) == nome_normalizado
+                        ]
+                        if len(correspondencias) == 1:
+                            disciplina = correspondencias[0]
+                            form.cleaned_data["disciplina"] = disciplina
+                            analise["disciplina_auto"] = disciplina.nome
+
+                    if disciplina is None:
+                        form.add_error(
+                            "disciplina",
+                            "Não foi encontrada uma correspondência segura. Selecione a disciplina.",
+                        )
+                    else:
+                        analise["disciplina_id"] = disciplina.pk
+                        request.session["ifquest_importacao_json"] = analise
+                        contexto["analise"] = analise
+                        contexto["disciplina_selecionada"] = disciplina
+                except ValueError as exc:
+                    form.add_error("arquivo", str(exc))
+
+        return render(request, "admin/jogo/importar_questoes.html", contexto)
 
 
 class ConteudoAdmin(admin.ModelAdmin):
