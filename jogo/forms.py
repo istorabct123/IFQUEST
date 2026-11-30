@@ -14,9 +14,9 @@ class ImportarQuestoesForm(forms.Form):
 
     def clean_arquivo(self):
         arquivo = self.cleaned_data["arquivo"]
-        limite = getattr(settings, "JSON_IMPORT_MAX_SIZE", 10 * 1024 * 1024)
+        limite = getattr(settings, "JSON_IMPORT_MAX_SIZE", 50 * 1024 * 1024)
         if arquivo.size > limite:
-            raise forms.ValidationError("O arquivo excede o limite de 10 MB.")
+            raise forms.ValidationError("O arquivo excede o limite de 50 MB.")
         if not arquivo.name.lower().endswith(".json"):
             raise forms.ValidationError("Envie um arquivo com extensão .json.")
         return arquivo

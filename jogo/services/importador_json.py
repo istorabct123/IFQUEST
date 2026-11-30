@@ -14,7 +14,7 @@ from jogo.models import (
 )
 
 
-MAX_JSON_SIZE = getattr(settings, "JSON_IMPORT_MAX_SIZE", 10 * 1024 * 1024)
+MAX_JSON_SIZE = getattr(settings, "JSON_IMPORT_MAX_SIZE", 50 * 1024 * 1024)
 LETRAS = ("a", "b", "c", "d", "e")
 
 
@@ -26,7 +26,7 @@ class ImportadorQuestoesJson:
         if not getattr(uploaded_file, "name", "").lower().endswith(".json"):
             raise ValueError("Envie um arquivo com extensão .json.")
         if uploaded_file.size > MAX_JSON_SIZE:
-            raise ValueError("O arquivo excede o limite de 10 MB.")
+            raise ValueError("O arquivo excede o limite de 50 MB.")
 
         try:
             conteudo = uploaded_file.read(MAX_JSON_SIZE + 1)

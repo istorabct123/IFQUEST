@@ -105,10 +105,10 @@ class JsonImportTests(TestCase):
         with self.assertRaises(ValueError):
             ImportadorQuestoesJson(self.disciplina).analisar(arquivo)
 
-    def test_limite_json_e_de_10_mb_e_valida_antes_do_processamento(self):
+    def test_limite_json_e_de_50_mb_e_valida_antes_do_processamento(self):
         arquivo_valido = SimpleUploadedFile(
             "apostila.json",
-            b" " * (10 * 1024 * 1024),
+            b" " * (50 * 1024 * 1024),
             content_type="application/json",
         )
         form = ImportarQuestoesForm(
@@ -119,7 +119,7 @@ class JsonImportTests(TestCase):
 
         arquivo_grande = SimpleUploadedFile(
             "apostila.json",
-            b" " * (10 * 1024 * 1024 + 1),
+            b" " * (50 * 1024 * 1024 + 1),
             content_type="application/json",
         )
         form = ImportarQuestoesForm(
@@ -127,9 +127,9 @@ class JsonImportTests(TestCase):
             files={"arquivo": arquivo_grande},
         )
         self.assertFalse(form.is_valid())
-        self.assertIn("limite de 10 MB", " ".join(form.errors["arquivo"]))
+        self.assertIn("limite de 50 MB", " ".join(form.errors["arquivo"]))
 
-        with self.assertRaisesRegex(ValueError, "limite de 10 MB"):
+        with self.assertRaisesRegex(ValueError, "limite de 50 MB"):
             ImportadorQuestoesJson(self.disciplina).analisar(arquivo_grande)
 
     def test_importa_questao_com_alternativa_e(self):

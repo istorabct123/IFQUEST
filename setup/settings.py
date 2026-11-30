@@ -158,7 +158,7 @@ STATIC_URL = "/static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 
 # Upload JSON da importação de apostilas do REVISOR.
-JSON_IMPORT_MAX_SIZE = 10 * 1024 * 1024
+JSON_IMPORT_MAX_SIZE = 50 * 1024 * 1024
 # Body multipart: margem adicional de segurança para o limite dos campos e metadados.
 FILE_UPLOAD_MAX_MEMORY_SIZE = JSON_IMPORT_MAX_SIZE
 DATA_UPLOAD_MAX_MEMORY_SIZE = JSON_IMPORT_MAX_SIZE + (1024 * 1024)
