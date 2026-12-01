@@ -7,14 +7,17 @@ from .forms import ImportarQuestoesForm
 from .services.importador_json import ImportadorQuestoesJson
 from .models import (
     Aluno,
+    BloqueioAluno,
     Conquista,
     ConquistaAluno,
     Conteudo,
+    DenunciaPerfil,
     Disciplina,
     Meta,
     ProgressoConteudo,
     Questao,
     Ranking,
+    RelacionamentoAluno,
     RespostaAluno,
     SessaoJogo,
 )
@@ -155,3 +158,17 @@ admin.site.register(Meta)
 admin.site.register(Ranking)
 admin.site.register(Conquista, ConquistaAdmin)
 admin.site.register(ConquistaAluno, ConquistaAlunoAdmin)
+admin.site.register(RelacionamentoAluno)
+admin.site.register(BloqueioAluno)
+
+
+@admin.register(DenunciaPerfil)
+class DenunciaPerfilAdmin(admin.ModelAdmin):
+    list_display = ("denunciado", "denunciante", "motivo", "criada_em", "resolvida")
+    list_filter = ("motivo", "resolvida")
+    search_fields = (
+        "denunciante__usuario__username",
+        "denunciado__usuario__username",
+        "detalhes",
+    )
+    readonly_fields = ("denunciante", "denunciado", "motivo", "detalhes", "criada_em")

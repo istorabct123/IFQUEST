@@ -43,6 +43,33 @@ def questao_publica(questao):
     }
 
 
+def proxima_questao(sessao):
+    respondidas = sessao.respostas.values_list("questao_id", flat=True)
+    questao = (
+        Questao.objects.filter(disciplina=sessao.disciplina)
+        .exclude(id__in=respondidas)
+        .order_by("?")
+        .first()
+    )
+    return questao
+
+
+def quiz_publico(sessao, questao):
+    return {
+        "id": sessao.id,
+        "disciplina": {
+            "id": sessao.disciplina.id,
+            "nome": sessao.disciplina.nome,
+        },
+        "finalizada": questao is None,
+        "questao": questao_publica(questao) if questao else None,
+        "total_questoes": Questao.objects.filter(
+            disciplina=sessao.disciplina,
+        ).count(),
+        "respondidas": sessao.respostas.count(),
+    }
+
+
 class QuizIniciarView(APIView):
     serializer_class = EmptySerializer
 
@@ -68,19 +95,10 @@ class QuizIniciarView(APIView):
                 disciplina=disciplina,
             )
 
-        respondidas = sessao.respostas.values_list("questao_id", flat=True)
-        questao = (
-            Questao.objects.filter(disciplina=disciplina)
-            .exclude(id__in=respondidas)
-            .order_by("pk")
-            .first()
+        return Response(
+            quiz_publico(sessao, proxima_questao(sessao)),
+            status=status.HTTP_201_CREATED,
         )
-        return Response({
-            "id": sessao.id,
-            "disciplina": {"id": disciplina.id, "nome": disciplina.nome},
-            "finalizada": questao is None,
-            "questao": questao_publica(questao) if questao else None,
-        }, status=status.HTTP_201_CREATED)
 
 
 class QuizDetailView(APIView):
@@ -93,24 +111,12 @@ class QuizDetailView(APIView):
             pk=pk,
             aluno=aluno,
         )
-        if sessao.data_fim is not None:
-            return Response({"id": sessao.id, "finalizada": True})
-        respondidas = sessao.respostas.values_list("questao_id", flat=True)
         questao = (
-            Questao.objects.filter(disciplina=sessao.disciplina)
-            .exclude(id__in=respondidas)
-            .order_by("pk")
-            .first()
+            proxima_questao(sessao)
+            if sessao.data_fim is None
+            else None
         )
-        return Response({
-            "id": sessao.id,
-            "disciplina": {
-                "id": sessao.disciplina.id,
-                "nome": sessao.disciplina.nome,
-            },
-            "finalizada": questao is None,
-            "questao": questao_publica(questao) if questao else None,
-        })
+        return Response(quiz_publico(sessao, questao))
 
 
 class QuizResponderView(APIView):

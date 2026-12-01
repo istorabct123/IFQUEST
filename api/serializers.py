@@ -10,6 +10,7 @@ from jogo.models import (
     Conquista,
     ConquistaAluno,
     Conteudo,
+    DenunciaPerfil,
     Disciplina,
     Meta,
     ProgressoConteudo,
@@ -191,3 +192,23 @@ class ConquistaAlunoSerializer(serializers.ModelSerializer):
             "desbloqueada",
             "data_desbloqueio",
         ]
+
+
+class PrivacyPreferencesSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Aluno
+        fields = [
+            "nome_publico",
+            "perfil_publico",
+            "estatisticas_publicas",
+            "conquistas_publicas",
+        ]
+
+
+class ProfileReportSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = DenunciaPerfil
+        fields = ["motivo", "detalhes"]
+        extra_kwargs = {
+            "detalhes": {"required": False, "allow_blank": True},
+        }

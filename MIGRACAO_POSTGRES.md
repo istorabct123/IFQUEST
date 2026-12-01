@@ -4,11 +4,64 @@
 
 O projeto está preparado para receber uma URL PostgreSQL, mas **nenhuma conexão PostgreSQL, migration ou transferência real foi executada**. `db.sqlite3` continua sendo o banco local. O deploy e a troca do banco dependem de aprovação manual.
 
+No SQLite local, as migrations `jogo.0001` a `jogo.0009` estão aplicadas e
+`jogo.0010_aluno_conquistas_publicas_and_more` está pendente. O estado do banco
+de produção não foi consultado; confira-o no próprio ambiente antes de planejar
+qualquer aplicação de migrations.
+
+## Escolha o procedimento correto
+
+### PostgreSQL de produção já existente
+
+Use este procedimento para atualizar um banco que já contém usuários ou dados
+de jogo. **Não exporte nem importe fixtures, não esvazie tabelas e não execute
+o comando de remoção de conquistas descrito na seção de banco novo.**
+
+1. Faça e verifique um backup PostgreSQL antes do deploy e da migration.
+   Mantenha `DATABASE_URL` fornecida por um ambiente seguro, sem incluí-la em
+   comandos salvos, arquivos do repositório ou logs:
+
+   ```powershell
+   pg_dump --format=custom --no-owner --no-acl --file="C:\backups\ifquest-pre-deploy.dump" $env:DATABASE_URL
+   if ($LASTEXITCODE -ne 0) { throw "pg_dump falhou" }
+   pg_restore --list "C:\backups\ifquest-pre-deploy.dump" | Select-Object -First 10
+   ```
+
+2. Implante o código sem executar migrations automaticamente no build ou na
+   inicialização. Confirme no serviço que `DEBUG=False`, `DATABASE_URL` aponta
+   para o PostgreSQL existente e as variáveis de produção estão configuradas.
+3. No ambiente conectado ao banco correto, execute `python manage.py
+   showmigrations jogo` e `python manage.py migrate --plan`. Confirme que a
+   migration anterior `0009` está aplicada e revise todas as operações
+   pendentes. Se houver migrations pendentes além da esperada, pare e avalie
+   cada uma antes de prosseguir.
+4. Após o backup verificado e a autorização operacional, aplique as migrations
+   pendentes com `python manage.py migrate --noinput`. A migration `0010`
+   adiciona campos de privacidade com valores padrão e tabelas sociais novas;
+   ela não apaga ou transforma usuários, questões, respostas, sessões, metas,
+   pontuação, ranking ou conquistas existentes.
+5. Valide o serviço e compare contagens/relacionamentos importantes com os
+   registros do backup. Se precisar reverter o código, mantenha o PostgreSQL
+   como fonte de verdade; não reverta a migration nem restaure um backup antigo
+   sem um plano explícito para preservar gravações feitas depois dele.
+
+### PostgreSQL novo e vazio (migração de dados do SQLite)
+
+O procedimento de exportação/importação abaixo é somente para migrar uma cópia
+SQLite para um **destino PostgreSQL novo, isolado e comprovadamente vazio**.
+Não é um procedimento de atualização de produção existente. Faça primeiro um
+ensaio em staging e mantenha cópias e fixtures fora do repositório, com acesso
+restrito.
+
 ## Modelos, migrations e dependências
 
 Os modelos ativos ficam em `jogo/models.py`; `cadastro/models.py` não define modelos próprios. O cadastro de autenticação usa `auth.User`. Os modelos do jogo abrangem alunos, disciplinas, questões, sessões de jogo, respostas, metas, ranking, conteúdos, progresso e conquistas.
 
-As seis migrations de `jogo` estão aplicadas no SQLite local. Elas usam operações Django portáveis, sem SQL específico de SQLite. A migration `0005_achievements` também cria oito conquistas iniciais com `get_or_create`; isso precisa ser considerado ao importar os dados para um banco recém-migrado.
+As migrations `0001` a `0009` de `jogo` estão aplicadas no SQLite local; a
+`0010` está pendente. As migrations usam operações Django portáveis, sem SQL
+específico de SQLite. A migration `0005_achievements` cria oito conquistas
+iniciais com `get_or_create`; isso só precisa ser considerado ao importar para
+um destino novo e vazio.
 
 Foram adicionados `dj-database-url==3.1.2` e `psycopg2-binary==2.9.13` a `requirements.txt`. Ambos instalaram no ambiente local (Python 3.15.2), incluindo wheel do driver PostgreSQL. O parsing de uma URL PostgreSQL foi validado, mas não houve conexão a um servidor PostgreSQL.
 
@@ -31,7 +84,7 @@ Não há configuração de migrations automáticas no comando de build ou de ini
 - A migration `0005` já cria conquistas no destino. O procedimento abaixo remove **somente essas linhas recém-criadas em um destino vazio**, depois do teste explícito, para evitar colisões de IDs/códigos e poder importar os valores atuais do SQLite. Nunca execute essa limpeza em um destino com dados de alunos.
 - O fixture exclui as sessões internas do Django (`sessions.Session`) e os logs do admin; os registros de sessões de jogo (`jogo.SessaoJogo`) são incluídos. Alunos precisarão autenticar-se novamente após a troca.
 
-## Procedimento proposto
+## Procedimento: transferir SQLite para um PostgreSQL novo e vazio
 
 Execute primeiro em staging. Faça uma janela sem gravações durante a cópia/exportação para obter um estado consistente. Guarde backups e fixtures fora do repositório, com acesso restrito: eles contêm dados pessoais e hashes de senha.
 

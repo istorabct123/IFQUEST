@@ -11,6 +11,16 @@ from .views.meta_views import MetaListView
 from .views.ranking_views import RankingListView, MinhaPosicaoView
 from .views.desempenho_views import DesempenhoView
 from .views.conquista_views import ConquistaListView
+from .views.community_views import (
+    CommunityBlockView,
+    CommunityBlockedStudentsView,
+    CommunityFollowView,
+    CommunityPrivacyView,
+    CommunityProfileView,
+    CommunityRelationsView,
+    CommunityReportView,
+    CommunityStudentsView,
+)
 
 urlpatterns = [
     path("auth/login/", LoginView.as_view(), name="api_login"),
@@ -32,6 +42,18 @@ urlpatterns = [
     path("ranking/minha-posicao/", MinhaPosicaoView.as_view(), name="api_minha_posicao"),
     path("desempenho/", DesempenhoView.as_view(), name="api_desempenho"),
     path("conquistas/", ConquistaListView.as_view(), name="api_conquistas"),
+    path("community/students/", CommunityStudentsView.as_view(), name="api_community_students"),
+    path("community/students/<int:pk>/", CommunityProfileView.as_view(), name="api_community_profile"),
+    path("community/students/<int:pk>/follow/", CommunityFollowView.as_view(), name="api_community_follow"),
+    path("community/students/<int:pk>/block/", CommunityBlockView.as_view(), name="api_community_block"),
+    path("community/students/<int:pk>/report/", CommunityReportView.as_view(), name="api_community_report"),
+    path("community/blocked/", CommunityBlockedStudentsView.as_view(), name="api_community_blocked"),
+    path(
+        "community/students/<int:pk>/<str:relation>/",
+        CommunityRelationsView.as_view(),
+        name="api_community_relations",
+    ),
+    path("community/privacy/", CommunityPrivacyView.as_view(), name="api_community_privacy"),
     path("schema/", SpectacularAPIView.as_view(), name="api_schema"),
     path("docs/", SpectacularSwaggerView.as_view(url_name="api_schema"), name="api_docs"),
 ]

@@ -300,6 +300,36 @@ Configurações que o projeto espera encontrar em `setup/settings.py`:
 | Tabuleiro vazio | Nenhuma disciplina cadastrada | Cadastrar pelo `/admin/` |
 | `Port 8000 is already in use` | Outro servidor rodando | Fechar o outro terminal ou usar `python manage.py runserver 8001` |
 
+## Comunidade e privacidade
+
+A área social do aplicativo usa a API autenticada em `/api/v1/community/`.
+Novos perfis começam privados; o próprio aluno pode alterar o nome público e
+autorizar separadamente a visibilidade do perfil, das estatísticas e das
+conquistas. Matrícula, e-mail, telefone, curso e nome legal não são incluídos
+nos payloads públicos. Perfis privados não aparecem na busca nem podem ser
+consultados ou seguidos; não há fluxo de solicitação de seguimento para contas
+privadas.
+
+Endpoints disponíveis:
+
+- `GET /community/students/?search=<nome-ou-usuario>&page=<n>`: busca paginada
+  dos perfis públicos.
+- `GET /community/students/<id>/`: perfil público com estatísticas e conquistas
+  apenas quando autorizadas pelo titular.
+- `GET /community/students/<id>/followers/` e
+  `/community/students/<id>/following/`: relações públicas paginadas.
+- `POST` e `DELETE /community/students/<id>/follow/`: seguir e deixar de seguir.
+- `GET` e `PATCH /community/privacy/`: preferências do próprio aluno.
+- `POST` e `DELETE /community/students/<id>/block/` e
+  `GET /community/blocked/`: bloquear, desbloquear e consultar bloqueios.
+- `POST /community/students/<id>/report/`: registrar denúncia para análise no
+  Django Admin.
+
+Os campos e relacionamentos sociais são adicionados pela migração
+`jogo/migrations/0010_aluno_conquistas_publicas_and_more.py`. Em implantação,
+revise e aplique as migrações pelo procedimento operacional do ambiente; elas
+não são executadas automaticamente no Render.
+
 ## 11. Linux e macOS
 
 As diferenças estão apenas na instalação e na ativação do ambiente virtual.

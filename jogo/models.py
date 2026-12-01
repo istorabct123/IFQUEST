@@ -173,6 +173,10 @@ class Aluno(models.Model):
     usuario = models.OneToOneField(User, on_delete=models.CASCADE)
     matricula = models.CharField(max_length=20, unique=True)
     curso = models.CharField(max_length=100, blank=True)
+    nome_publico = models.CharField(max_length=80, blank=True)
+    perfil_publico = models.BooleanField(default=False)
+    estatisticas_publicas = models.BooleanField(default=False)
+    conquistas_publicas = models.BooleanField(default=False)
     pontuacao_total = models.PositiveIntegerField(default=0)
     vidas = models.PositiveSmallIntegerField(default=VIDAS_MAXIMAS)
     vidas_atualizadas_em = models.DateField(null=True, blank=True)
@@ -228,6 +232,91 @@ class Aluno(models.Model):
             if media is not None and media < 6.0:
                 prioritarias.append(disciplina)
         return prioritarias
+
+
+class RelacionamentoAluno(models.Model):
+    seguidor = models.ForeignKey(
+        Aluno,
+        on_delete=models.CASCADE,
+        related_name="seguindo",
+    )
+    seguido = models.ForeignKey(
+        Aluno,
+        on_delete=models.CASCADE,
+        related_name="seguidores",
+    )
+    criado_em = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["seguidor", "seguido"],
+                name="unique_student_follow",
+            ),
+            models.CheckConstraint(
+                condition=~models.Q(seguidor=models.F("seguido")),
+                name="student_cannot_follow_self",
+            ),
+        ]
+        ordering = ["-criado_em"]
+
+
+class BloqueioAluno(models.Model):
+    bloqueador = models.ForeignKey(
+        Aluno,
+        on_delete=models.CASCADE,
+        related_name="bloqueios_enviados",
+    )
+    bloqueado = models.ForeignKey(
+        Aluno,
+        on_delete=models.CASCADE,
+        related_name="bloqueios_recebidos",
+    )
+    criado_em = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["bloqueador", "bloqueado"],
+                name="unique_student_block",
+            ),
+            models.CheckConstraint(
+                condition=~models.Q(bloqueador=models.F("bloqueado")),
+                name="student_cannot_block_self",
+            ),
+        ]
+
+
+class DenunciaPerfil(models.Model):
+    class Motivo(models.TextChoices):
+        SPAM = "spam", "Spam"
+        ASSÉDIO = "assedio", "Assédio ou comportamento abusivo"
+        CONTEUDO = "conteudo", "Conteúdo impróprio"
+        OUTRO = "outro", "Outro"
+
+    denunciante = models.ForeignKey(
+        Aluno,
+        on_delete=models.CASCADE,
+        related_name="denuncias_enviadas",
+    )
+    denunciado = models.ForeignKey(
+        Aluno,
+        on_delete=models.CASCADE,
+        related_name="denuncias_recebidas",
+    )
+    motivo = models.CharField(max_length=12, choices=Motivo.choices)
+    detalhes = models.CharField(max_length=1000, blank=True)
+    criada_em = models.DateTimeField(auto_now_add=True)
+    resolvida = models.BooleanField(default=False)
+
+    class Meta:
+        ordering = ["-criada_em"]
+        constraints = [
+            models.CheckConstraint(
+                condition=~models.Q(denunciante=models.F("denunciado")),
+                name="student_cannot_report_self",
+            ),
+        ]
 
 
 class Questao(models.Model):
