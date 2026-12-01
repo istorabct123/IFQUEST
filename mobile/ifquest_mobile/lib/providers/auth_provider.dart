@@ -49,24 +49,29 @@ class AuthProvider extends ChangeNotifier {
     _isLoading = true;
     _error = null;
     notifyListeners();
+    var stage = 'login.request';
     try {
       final response = await _apiService.post(
         'auth/login/',
         data: {'username': username, 'password': password},
       );
+      stage = 'login.token_storage';
       await _authService.saveTokens(
         access: response.data['access'] as String,
         refresh: response.data['refresh'] as String,
       );
+      stage = 'login.response_parsing';
       _profile = AlunoProfile.fromJson(
         response.data['user'] as Map<String, dynamic>,
       );
       _isAuthenticated = true;
       _isLoading = false;
       notifyListeners();
+      stage = 'login.profile_fetch';
       await loadProfile();
-      return true;
+      return _isAuthenticated;
     } catch (error) {
+      _apiService.logAuthFailure(stage, error);
       _error = _apiService.parseError(error).message;
       _isLoading = false;
       notifyListeners();
@@ -84,6 +89,7 @@ class AuthProvider extends ChangeNotifier {
     _isLoading = true;
     _error = null;
     notifyListeners();
+    var stage = 'register.request';
     try {
       final response = await _apiService.post(
         'auth/register/',
@@ -95,10 +101,12 @@ class AuthProvider extends ChangeNotifier {
           'curso': curso,
         },
       );
+      stage = 'register.token_storage';
       await _authService.saveTokens(
         access: response.data['access'] as String,
         refresh: response.data['refresh'] as String,
       );
+      stage = 'register.response_parsing';
       _profile = AlunoProfile.fromJson(
         response.data['user'] as Map<String, dynamic>,
       );
@@ -107,6 +115,7 @@ class AuthProvider extends ChangeNotifier {
       notifyListeners();
       return true;
     } catch (error) {
+      _apiService.logAuthFailure(stage, error);
       _error = _apiService.parseError(error).message;
       _isLoading = false;
       notifyListeners();
@@ -115,14 +124,17 @@ class AuthProvider extends ChangeNotifier {
   }
 
   Future<void> loadProfile() async {
+    var stage = 'profile.request';
     try {
       final response = await _apiService.get('auth/profile/');
+      stage = 'profile.response_parsing';
       _profile = AlunoProfile.fromJson(
         response.data as Map<String, dynamic>,
       );
       _isAuthenticated = true;
       _error = null;
     } catch (error) {
+      _apiService.logAuthFailure(stage, error);
       _isAuthenticated = false;
       _error = _apiService.parseError(error).message;
     } finally {
